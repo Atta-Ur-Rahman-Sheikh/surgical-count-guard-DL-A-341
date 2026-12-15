@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 362" role="img" aria-labelledby="title desc">
+<title id="title">From overhead video to a reviewed count</title>
+<desc id="desc">YOLO11 observations pass through ByteTrack, table tracking and inventory reconciliation. In clip 01 the total drops from 22 to 21 to 20 at confirmation frames 221 and 449.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2=".4"><stop stop-color="#542510"/><stop offset=".6" stop-color="#30130e"/><stop offset="1" stop-color="#1c0b09"/></linearGradient>
+ <pattern id="grid" x="0" y="0" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#f9b987" opacity=".22"/></pattern>
+</defs>
+<rect width="1080" height="362" rx="20" fill="url(#bg)"/>
+<rect width="1080" height="362" rx="20" fill="url(#grid)"/>
+<g font-family="Arial, sans-serif" fill="#ffeedc">
+<g transform="translate(40 0)">
+<text y="48" font-family="monospace" font-size="17" fill="#ffbc80">01</text>
+<text y="86" font-size="30" font-weight="bold">Detect</text>
+<text y="121" font-size="19">YOLO11s</text><text y="147" font-size="18" fill="#e7c7b2">Boxes and scores</text>
+<path d="M175 76h48m-9 -9 9 9 -9 9" fill="none" stroke="#f4ae73" stroke-width="2"/></g><g transform="translate(300 0)">
+<text y="48" font-family="monospace" font-size="17" fill="#ffbc80">02</text>
+<text y="86" font-size="30" font-weight="bold">Associate</text>
+<text y="121" font-size="19">ByteTrack</text><text y="147" font-size="18" fill="#e7c7b2">Candidate IDs</text>
+<path d="M175 76h48m-9 -9 9 9 -9 9" fill="none" stroke="#f4ae73" stroke-width="2"/></g><g transform="translate(560 0)">
+<text y="48" font-family="monospace" font-size="17" fill="#ffbc80">03</text>
+<text y="86" font-size="30" font-weight="bold">Stabilize</text>
+<text y="121" font-size="19">TableTracker + Scene</text><text y="147" font-size="18" fill="#e7c7b2">Held and visible tools</text>
+<path d="M175 76h48m-9 -9 9 9 -9 9" fill="none" stroke="#f4ae73" stroke-width="2"/></g><g transform="translate(820 0)">
+<text y="48" font-family="monospace" font-size="17" fill="#ffbc80">04</text>
+<text y="86" font-size="30" font-weight="bold">Reconcile</text>
+<text y="121" font-size="19">Accountability</text><text y="147" font-size="18" fill="#e7c7b2">Changes for review</text>
+</g>
+<path d="M40 177H1040" stroke="#9a6143"/>
+<text x="40" y="212" font-family="monospace" font-size="16" fill="#ffbc80">CLIP 01  /  CONFIRMED INVENTORY</text>
+<text x="1040" y="212" font-size="16" text-anchor="end" fill="#e7c7b2">Two ring clamps removed</text>
+<path d="M48 247H301V270H848V293H1032" fill="none" stroke="#ffbd78" stroke-width="3"/>
+<g fill="#fff1d7"><circle cx="48" cy="247" r="6"/><circle cx="301" cy="270" r="6"/><circle cx="848" cy="293" r="6"/></g>
+<g font-size="21" font-weight="bold"><text x="63" y="277">22 tools</text><text x="316" y="299">21 tools</text><text x="864" y="280">20 tools</text></g>
+<g fill="#f3c6a5" font-size="17"><text x="40" y="332">115 · Baseline locks</text><text x="300" y="332">221 · First decrease</text><text x="847" y="332">449 · Second decrease</text></g>
+</g></svg>
