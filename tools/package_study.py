@@ -31,7 +31,7 @@ def package(name, patterns):
 
 package("countguard-evidence", [
     "README.md", "app.py", "requirements.txt", ".streamlit/config.toml",
-    "guard/*.py", "tools/*.py", "tests/*.py", "frontend/*", "configs/*.json",
+    "guard/*.py", "tools/*.py", "tests/*.py", "tests/*.mjs", "frontend/*", "configs/*.json",
     "configs/ur5e.sha256", "preview.ps1", "notebooks/legacy/*.ipynb", "docs/legacy/*.tex",
     "annotations/classes.json", "annotations/*.txt", "docs/*.md", "docs/*-v2.tex",
     "docs/pilot-*.tex", "docs/report-v2.pdf", "notebooks/*.ipynb",

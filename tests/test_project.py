@@ -39,7 +39,8 @@ class ProjectTests(unittest.TestCase):
         from guard.data import NAMES
 
         for action in ("stop", "early_eof", "normal_eof"):
-            with self.subTest(action=action), patch("guard.session.Video") as video:
+            with self.subTest(action=action), patch("guard.session.Video") as video, patch("cv2.VideoCapture") as capture:
+                capture.return_value.read.return_value = (True, np.zeros((100,100,3), np.uint8))
                 app = AppTest.from_file(str(Path("app.py").resolve()), default_timeout=60).run()
                 if not any(s.label == "Detector" for s in app.selectbox):
                     self.skipTest("Requires an installed detector")

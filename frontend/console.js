@@ -31,34 +31,65 @@ export default function({parentElement, data}) {
  const verdict = $('#verdict')
  const message = $('.message')
  function status(text,tone){
-    message.textContent=text
-    if(tone) verdict.dataset.tone=tone
-    else delete verdict.dataset.tone
-    if(tone) {
-      pulse(message)
-      reveal(verdict)
-    }
+   const guidance=tone==='idle'
+   $('#hint').textContent=guidance?text:''
+   verdict.hidden=guidance
+   message.textContent=guidance?'':text
+   verdict.dataset.tone=tone
  }
- function complete(input){
-   return input.value!=='' && input.validity.valid
- }
+ const complete = input => input.value!=='' && input.validity.valid
  function refresh(){
    const before=pictures.before.zone.classList.contains('filled')
    const after=pictures.after.zone.classList.contains('filled')
-   const answered=rows.filter(row=>[...row.querySelectorAll('input')].every(complete)).length
-   const started=all('.row input').some(input=>input.value!==''||input.validity.badInput)
-   $('#clear').disabled=!before&&!after&&!started
-   $('#zeros').disabled=!(before&&after)||!started||answered===rows.length
-   $('#next').disabled=answered===rows.length
-   $('#progress').textContent=answered+' / '+rows.length+' rows'
-   $('.meter div').style.transform='scaleX('+answered/rows.length+')'
-   for (const [id,done] of Object.entries({before,after,tally:answered===rows.length})){
-     $('#s-'+id).classList.toggle('done',done)
+   const started=all('.row input').some(i=>i.value!==''||i.validity.badInput)
+   let answered=0, missing=0, extra=0, total=0, invalid=false
+   for(const row of rows){
+     const [a,b]=row.querySelectorAll('input')
+     for(const input of [a,b]){
+       input.disabled=!pictures[input.dataset.stage].zone.classList.contains('filled')
+       input.previousElementSibling.disabled=input.disabled || (complete(input) && +input.value===0)
+       input.nextElementSibling.disabled=input.disabled || +input.value>=9999
+       input.setAttribute('aria-invalid',String(!input.validity.valid))
+       invalid ||= !input.validity.valid
+     }
+     const ready=complete(a)&&complete(b)
+     const delta=ready ? +b.value - +a.value : null
+     const change=row.querySelector('.delta')
+     row.classList.toggle('missing',delta<0)
+     row.classList.toggle('extra',delta>0)
+     change.textContent=!ready?'—':delta===0?'✓':delta>0?'+'+delta:'−'+Math.abs(delta)
+     change.setAttribute('aria-label',!ready?'Uncounted':delta===0?'Match':Math.abs(delta)+(delta>0?' extra':' missing'))
+     if(ready){
+       answered++
+       total+=+a.value
+       missing+=Math.max(0,-delta)
+       extra+=Math.max(0,delta)
+     }
    }
-   $('#begin span').textContent=!before?'Add before photo':!after?'Add after photo':answered<rows.length?'Continue tally':'Review counts'
-   status(!before?'Add the before photo to begin.':!after?'Add the after photo to continue.':
-     answered===rows.length?'Ready to compare.': 'Enter both quantities for each row. Use 0 for absent tools.')
-   all('.row').forEach(el=>el.classList.remove('missing','extra','incomplete'))
+   const full=answered===rows.length
+   $('#clear').disabled=!before&&!after&&!started
+   $('#zeros').disabled=!(before&&after)||!started||full||invalid
+   $('#next').disabled=full||!(before||after)
+   $('#progress').textContent=answered+' of '+rows.length+' instruments counted'
+   $('.meter div').style.transform='scaleX('+answered/rows.length+')'
+   for (const [id,done] of Object.entries({before,after,tally:full})){
+     const step=$('#s-'+id)
+     step.classList.toggle('done',done)
+     step.setAttribute('aria-label',step.textContent+(done?', complete':', incomplete'))
+     if(id===(!before?'before':!after?'after':'tally'))step.setAttribute('aria-current','step')
+     else step.removeAttribute('aria-current')
+   }
+   $('#export').hidden=!full||!(before&&after)
+   const differences=[]
+   if(missing)differences.push(missing+' missing')
+   if(extra)differences.push(extra+' extra')
+   const issues=differences.join(' · ')
+   if(invalid)status('Use whole numbers from 0 to 9999.'+(issues?' Other rows show '+issues:''),'unsure')
+   else if(issues)status((full?'Mismatch · Review ':'Review ')+issues+(full?'':' · '+(rows.length-answered)+' rows left'),'missing')
+   else if(!before||!after)status('Add the '+(!before?'before':'after')+' photo to '+(!before?'begin.':'continue.'),'idle')
+   else if(!full)status('Count each row. Enter 0 for absent instruments.','idle')
+   else if(!total)status('Empty inventory · Check both photos and the entered counts.','unsure')
+   else status('✓ All counts match · Verify independently','match')
  }
  const pictures={}
  for (const stage of ['before','after']){
@@ -72,6 +103,7 @@ export default function({parentElement, data}) {
    pictures[stage]={file,zone,initial,generation:0}
    const replace=document.createElement('button')
    replace.textContent='Replace'
+   replace.setAttribute('aria-label','Replace '+stage+' photo and clear its counts')
    replace.hidden=true
    replace.onclick=()=>file.click()
    box.querySelector('.top').append(replace)
@@ -87,8 +119,11 @@ export default function({parentElement, data}) {
    async function preview(blob){
      if(!blob)return
      const generation=++pictures[stage].generation
+     if(blob.size>200*1024*1024){
+       status('Photo exceeds 200 MB. Resize it and try again.','unsure');reveal(verdict);return
+     }
      if(!/^image\/(jpeg|png|webp|avif|bmp)$/i.test(blob.type)){
-       status('Unsupported photo. Choose a JPEG, PNG, WebP, AVIF or BMP file.','unsure');return
+       status('Unsupported photo. Choose a JPEG, PNG, WebP, AVIF or BMP file.','unsure');reveal(verdict);return
      }
      const img=new Image()
      img.alt=stage+' table photo'
@@ -108,7 +143,7 @@ export default function({parentElement, data}) {
        pulse(img)
      }catch{
        if(generation!==pictures[stage].generation)return
-       status('Photo could not be opened. Try another image.','unsure')
+       status('Photo could not be opened. Try another image.','unsure');reveal(verdict)
      }finally{
        if(generation!==pictures[stage].generation || !zone.contains(img)) URL.revokeObjectURL(img.src)
      }
@@ -131,58 +166,66 @@ export default function({parentElement, data}) {
       input.inputMode='numeric';input.dataset.stage=stage
       input.setAttribute('aria-label',name+' '+stage)
       input.oninput=refresh
-      row.append(input)
+      const cell=document.createElement('div')
+      cell.className='quantity'
+      cell.dataset.stage=stage
+      const adjust=amount=>{
+        const button=document.createElement('button')
+        button.textContent=amount===1?'+':'−'
+        if(amount<0)button.title='Decrease or set an empty count to zero'
+        button.setAttribute('aria-label',(amount===1?'Increase ':'Decrease ')+name+' '+stage)
+        button.onclick=()=>{
+          if(!input.validity.valid){input.focus();return}
+          input.value=String(Math.max(0,Math.min(9999,Number(input.value)+amount)))
+          refresh()
+        }
+        return button
+      }
+      cell.append(adjust(-1),input,adjust(1))
+      row.append(cell)
     }
+    const difference=document.createElement('span')
+    difference.className='delta'
+    difference.setAttribute('role','img')
+    row.append(difference)
     $('.rows').append(row)
     return row
  })
  $('#close').onclick=()=>$('#viewer').close()
  $('#viewer').onclose=()=>$('.view').replaceChildren()
  $('#next').onclick=()=>{
-   const first=all('.row input').find(i=>!complete(i))
+   const first=all('.row input').find(i=>!i.disabled&&!complete(i))
    if(first){first.focus({preventScroll:true}); reveal(first)}
  }
- $('#begin').onclick=()=>{
-   for(const stage of ['before','after']){
-     const pic=pictures[stage]
-     if(!pic.zone.classList.contains('filled')){
-       reveal(pic.zone)
-       pic.file.click()
-       return
-     }
+ for(const stage of ['before','after']){
+   $('#s-'+stage).onclick=()=>{
+     const zone=pictures[stage].zone
+     zone.focus({preventScroll:true})
+     reveal(zone)
    }
-   if($('#next').disabled)$('#check').click()
-   else $('#next').click()
+ }
+ $('#s-tally').onclick=()=>{
+   const target=$('.tally')
+   target.focus({preventScroll:true})
+   reveal(target)
  }
  $('#zeros').onclick=()=>{
-    all('.row input').forEach(i=>{if(!i.value&&i.validity.valid)i.value=0})
-    refresh()
-    pulse($('#progress'))
+   all('.row input').forEach(i=>{if(!i.value&&i.validity.valid)i.value=0})
+   refresh()
+   pulse($('#progress'))
+   reveal(verdict.hidden?$('.section-head'):verdict)
  }
- $('#check').onclick=()=>{
-    const missing=[],extra=[],unknown=[]
-    let total=0
-    rows.forEach((row,i)=>{
-      const [a,b]=row.querySelectorAll('input')
-      const valid=a.value&&b.value&&a.validity.valid&&b.validity.valid
-      const diff=valid?Number(a.value)-Number(b.value):0
-      row.classList.toggle('incomplete',!valid)
-      if(!valid)unknown.push(i)
-      else total+=Number(a.value)
-      row.classList.toggle('missing',diff>0)
-      row.classList.toggle('extra',diff<0)
-      if(diff)(diff>0?missing:extra).push(Math.abs(diff)+' × '+names[i].toLowerCase())
-    })
-    const priority=row=>row.classList.contains('missing')?0:row.classList.contains('extra')?1:row.classList.contains('incomplete')?2:3
-    ;[...rows].sort((a,b)=>priority(a)-priority(b)).forEach(row=>$('.rows').append(row))
-    $('.rows').scrollTop=0
-    const issues=[]
-    if(missing.length) issues.push('Missing: '+missing.join(', '))
-    if(extra.length) issues.push('Extra: '+extra.join(', '))
-    if(unknown.length) issues.push(unknown.length+' incomplete '+(unknown.length===1?'row':'rows')+' — use whole numbers from 0 to 9999')
-    if(issues.length)status(issues.join(' · '),missing.length?'missing':'unsure')
-    else if(!total||all('.zone.filled').length!==2)status('Check both photos and enter a nonempty inventory.','unsure')
-    else status('Manual totals match · Verify independently','match')
+ $('#export').onclick=()=>{
+   const lines=rows.map((row,index)=>{
+     const [a,b]=row.querySelectorAll('input')
+     return [names[index],+a.value,+b.value,+b.value- +a.value]
+   })
+   const csv=[['Simulation - manual count','Before','After','Change'],...lines].map(row=>row.join(',')).join('\r\n')
+   const link=document.createElement('a')
+   link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
+   link.download='count-guard-manual.csv'
+   link.click()
+   setTimeout(()=>URL.revokeObjectURL(link.href),1000)
  }
  $('#clear').onclick=()=>$('#confirm').showModal()
  $('#cancel').onclick=()=>$('#confirm').close()
@@ -199,8 +242,7 @@ export default function({parentElement, data}) {
      pic.zone.setAttribute('aria-label','Add the '+stage+' photo')
    }
    all('.row input').forEach(i=>i.value='')
-   rows.forEach(row=>$('.rows').append(row))
-   $('.rows').scrollTop=0
+   $('.scroll').scrollTop=0
    refresh()
  }
  refresh()

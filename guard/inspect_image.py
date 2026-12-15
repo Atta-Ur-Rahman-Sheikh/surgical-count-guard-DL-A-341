@@ -33,21 +33,24 @@ def decisions(boxes, protocol):
 
 
 def inspector():
-    st.subheader("Confidence check")
-    st.caption("YOLO11s V2 · FP32 ONNX · Single still. Only scalpel family, scissors and thumb forceps have evaluation support. Other classes require review.")
+    st.html('<div class="cg-notice guide"><strong>Check one photo</strong><span>See which detections the model is unsure about. Only scalpels, scissors and thumb forceps have calibrated scores. Check all other classes manually.</span></div>')
     cfg=ROOT/'frozen/protocol.json'
     if not cfg.exists() or not (ROOT/'yolo11s.onnx').exists():
         st.info("Install the frozen ONNX model and its matching protocol to enable this check.")
         return
     upload=st.file_uploader("Select an instrument image",type=["jpg","jpeg","png"],key="inspect")
     if upload is None:
+        st.caption("Choose a JPEG or PNG up to 200 MB. Resize larger photos before uploading.")
         return
     import numpy as np
     import cv2
     from guard.predictions import predict
-    im=cv2.imdecode(np.frombuffer(upload.getbuffer(),np.uint8),1)
+    try:
+        im=cv2.imdecode(np.frombuffer(upload.getbuffer(),np.uint8),1)
+    except cv2.error:
+        im=None
     if im is None:
-        st.error("Could not decode this image.")
+        st.error("This photo could not be opened. Save it as a JPEG or PNG and try again.")
         return
     protocol=json.loads(cfg.read_text())
     net=load_inspector(protocol['models']['yolo11s'])

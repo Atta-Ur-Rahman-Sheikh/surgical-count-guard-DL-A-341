@@ -10,7 +10,7 @@ from guard.session import Video
 from guard.video_ui import inventory_html, alert_html, recent_html
 from guard.frontend import console
 
-st.set_page_config(page_title="Count Guard · Simulation", page_icon="◫", layout="wide")
+st.set_page_config(page_title="Count Guard", page_icon="◫", layout="wide")
 state = st.session_state
 state.setdefault("running", False)
 state.setdefault("ledger", [])
@@ -37,45 +37,141 @@ def reset():
         state.pop(key, None)
 
 
+@st.dialog("Clear this session?")
+def confirm_clear():
+    st.write("This clears the video review, manual counts and movement log. Save any CSVs you need first.")
+    keep, clear = st.columns(2)
+    if keep.button("Keep review", width="stretch"):
+        st.rerun()
+    if clear.button("Clear everything", type="primary", width="stretch"):
+        reset()
+        st.rerun()
+
+
+def detector_label(path):
+    if path is None:
+        return "Preview only"
+    family = {"yolo11s": "Standard detector", "yolo11n": "Lightweight detector"}.get(path.stem.split("-")[0])
+    if not family:
+        return path.stem
+    return family + (" (v2)" if "-v2-" in path.name else " (v1)")
+
+
+def opening_frame(upload):
+    """Decode only the first frame and keep it in this session while the ROI changes."""
+    import cv2
+    cached = state.get("opening")
+    if cached and cached[0] == upload.file_id:
+        return cached[1]
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / ("preview" + Path(upload.name).suffix)
+        path.write_bytes(upload.getbuffer())
+        capture = cv2.VideoCapture(str(path))
+        try:
+            ok, frame = capture.read()
+        finally:
+            capture.release()
+    if not ok:
+        return None
+    h, w = frame.shape[:2]
+    if max(w, h) > 1280:
+        factor = 1280 / max(w, h)
+        frame = cv2.resize(frame, (round(w*factor), round(h*factor)), interpolation=cv2.INTER_AREA)
+    state.opening = (upload.file_id, frame)
+    return frame
+
+
 console()
 with st.container(key="video"):
-    with st.container():
-        source = st.radio("Input", ["Upload", "Local webcam", "Confidence check"], on_change=reset,
-                          horizontal=True, disabled=state.running)
-        if source == "Confidence check":
-            from guard.inspect_image import inspector
-            inspector()
-            st.stop()
-        upload = (st.file_uploader("Choose a recording", type=["mp4","mov","avi"],
-                                   on_change=reset, disabled=state.running) if source == "Upload" else None)
-        if source == "Local webcam":
-            st.caption("Uses camera 0 on the computer running Streamlit.")
+    with st.container(key="sourcebar"):
+        tabs, picker = st.columns([1.55,1], gap="medium", vertical_alignment="center")
+    with tabs.container(key="sources"):
+        source = st.segmented_control("Input", ["Upload", "Local webcam", "Confidence check"], on_change=reset,
+                          default="Upload", required=True, disabled=state.running, label_visibility="collapsed")
+    if source != "Upload":
+        state.pop("opening", None)
+    if source == "Confidence check":
+        from guard.inspect_image import inspector
+        inspector()
+        st.stop()
+
+    with picker:
+        upload = None
+        bad_upload = False
+        preview = None
+        if source == "Upload":
+            upload = st.file_uploader("Choose a recording", type=["mp4","mov","avi"],
+                                      on_change=reset, disabled=state.running, label_visibility="collapsed")
+            if upload is None:
+                state.pop("opening", None)
+            elif not state.running and "frame" not in state:
+                try:
+                    preview = opening_frame(upload)
+                except (OSError, ValueError):
+                    preview = None
+                bad_upload = preview is None
+                if bad_upload:
+                    st.error("Unable to read the first frame. Try an MP4 encoded with H.264 or choose another recording.")
+        else:
+            st.caption("Start activates camera 0 on the Streamlit computer. If unavailable, allow camera access or upload a recording.")
+
+    monitor, panel = st.columns([1.55,1], gap="medium")
+    with panel:
         choices = sorted(Path("artifacts/models").glob("*.pt"))
         weights = None
         if choices:
             preferred = Path("artifacts/models/yolo11s-v2-seed17-mixed-best.pt")
             default = choices.index(preferred)+1 if preferred in choices else 1
             weights = st.selectbox("Detector", [None, *choices], index=default, disabled=state.running,
-                                   format_func=lambda w: w.name if w else "Preview only", on_change=reset)
+                                   format_func=detector_label, on_change=reset,
+                                   help="Standard uses YOLO11s. Lightweight uses YOLO11n. Preview skips detection.")
         else:
             st.caption("Manual review only. No trained detector is installed.")
-    if weights:
-        st.caption("Keep the full table in view for the opening count. Starting a new run clears the last review.")
-    with st.expander("Table boundary and tracking" if weights else "Table boundary"):
-        confidence = (st.slider("Raw confidence floor", 0.05, 0.25, 0.095, step=.005, format="%.3f", disabled=state.running, on_change=reset)
-                      if weights else 0.1)
-        left, right = st.slider("Horizontal %", 0., 100., (5.5,94.), step=.5, disabled=state.running, on_change=reset)
-        top, bottom = st.slider("Vertical %", 0., 100., (5.5,95.), step=.5, disabled=state.running, on_change=reset)
-        roi = (left/100, top/100, right/100, bottom/100)
-        st.caption("Only instrument centers inside the green boundary count. The webcam estimates its processing rate during startup.")
+        boundary = st.empty()
+        with st.expander("Table boundary and tracking" if weights else "Table boundary"):
+            if weights:
+                st.caption("Model file")
+                st.code(weights.name, language=None)
+            confidence = (st.slider("Raw confidence floor", 0.05, 0.25, 0.095, step=.005, format="%.3f", disabled=state.running, on_change=reset)
+                          if weights else 0.1)
+            left, right = st.slider("Horizontal %", 0., 100., (5.5,94.), step=.5, disabled=state.running, on_change=reset)
+            top, bottom = st.slider("Vertical %", 0., 100., (5.5,95.), step=.5, disabled=state.running, on_change=reset)
+            roi = (left/100, top/100, right/100, bottom/100)
+            st.caption("Only instrument centers inside the green boundary count.")
         if left == right or top == bottom:
-            st.warning("Choose a boundary with both width and height to start.")
+            boundary.warning("Set a boundary with both width and height.")
+        else:
+            mode = "Default" if (left, right, top, bottom) == (5.5,94.,5.5,95.) else "Custom"
+            boundary.caption(f"{mode} boundary · {right-left:g}% wide × {bottom-top:g}% high")
+        if source == "Upload" and not upload:
+            st.caption("Choose MP4, MOV or AVI. Trim files above 200 MB before uploading.")
+        inventory_slot = st.empty()
 
-    monitor, panel = st.columns([1.65,1], gap="large")
     with monitor:
-        controls = st.columns([1,1,1.6])
+        alert_slot = st.empty()
+        frame_slot = st.empty()
+        detail = st.empty()
+        if "frame" not in state:
+            if preview is not None:
+                import cv2
+                h,w = preview.shape[:2]
+                still = preview.copy()
+                cv2.rectangle(still, (int(w*roi[0]),int(h*roi[1])),
+                              (int(w*roi[2]),int(h*roi[3])), (152,214,49), 2)
+                frame_slot.image(still, channels="BGR", width="stretch")
+                detail.caption("Opening frame · Check the green boundary before starting.")
+            else:
+                prompt = "Choose a recording to preview the table" if source=="Upload" else "Press Start to open the local camera"
+                frame_slot.markdown(f'<div class="cg-screen"><span aria-hidden="true">⌖</span><b>Table preview</b>{prompt}</div>', unsafe_allow_html=True)
+            notice = ("Keep the instruments still until the initial count locks." if weights
+                      else "Preview only. Select a detector for automatic counts.")
+            alert_slot.markdown(f'<div class="cg-notice guide" role="status"><strong>Before you start</strong><span>{notice}</span></div>', unsafe_allow_html=True)
+        if weights:
+            st.html('<div class="cg-key"><span>Observed</span><span>Weak</span><span>Held</span><span>Review</span></div>')
+        with st.container(key="playback"):
+            controls = st.columns([1,1,1.5], gap="small")
         if controls[0].button("Start", type="primary", width="stretch",
-                              disabled=state.running or (source=="Upload" and not upload)
+                              disabled=state.running or (source=="Upload" and (not upload or bad_upload))
                               or left==right or top==bottom):
             reset()
             state.ledger, state.index, state.tracks = [], 0, []
@@ -90,28 +186,24 @@ with st.container(key="video"):
                 state.running = True
             except Exception as exc:
                 stop()
-                state.problem = str(exc)
+                state.problem = ("Camera unavailable. Allow camera access for the Streamlit host, close other camera apps, or upload a recording."
+                                 if source == "Local webcam" and "open the source" in str(exc)
+                                 else str(exc))
             st.rerun()
         controls[1].button("Stop", on_click=stop, disabled=not state.running, width="stretch")
-        controls[2].button("Clear session", on_click=reset, disabled=state.running, width="stretch")
+        if controls[2].button("Clear session", disabled=state.running, width="stretch"):
+            if state.get("index") or state.ledger or state.get("manual",{}).get("edited_rows"):
+                confirm_clear()
+            else:
+                reset()
+                st.rerun()
         if state.get("problem"):
             st.error(state.problem)
-        alert_slot = st.empty()
-        frame_slot = st.empty()
-        detail = st.empty()
-        if "frame" not in state:
-            frame_slot.caption("The green outline marks the table boundary during playback.")
         if weights:
-            st.caption("Green · observed     /     Yellow · weak     /     Orange dashed · held     /     ? · check class or count")
+            st.caption("Starting again replaces this review. Save any exports first.")
             st.subheader("Recent movements")
             log_slot = st.empty()
             st.caption("Movements are inferred from class totals. A prolonged obstruction can resemble a removal.")
-    with panel:
-        inventory_slot = st.empty()
-        if weights and not state.get("review"):
-            st.info("The initial inventory locks automatically after a steady opening view. Keep instruments still until the count appears.")
-        elif not weights:
-            st.info("Preview only. Choose a detector for automatic counts.")
 
     review = state.get("review")
     if weights and review and not state.running:
@@ -171,7 +263,7 @@ with st.container(key="video"):
                 item = state.video.read(roi, confidence)
                 if item is None:
                     if state.video.webcam or not state.index:
-                        state.problem = "Frame unavailable. Check the camera or recording."
+                        state.problem = "Frame unavailable. Check camera permission or try another recording."
                         state.incomplete = True
                     elif state.index < state.frame_count:
                         state.problem = "Playback ended before the reported last frame. Check the recording."

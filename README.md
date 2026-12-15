@@ -32,7 +32,7 @@ On Windows with the project environment installed, run `.\preview.ps1` from Powe
 
 ## Dashboard
 
-**Photo count** compares manual entries for before and after photographs. Add photos with the file picker, drop zone or mobile camera. Replacing a photo clears its column. Review every row before filling blanks with zero. Matching totals never establish clinical clearance. Photos remain in the browser and are lost on refresh.
+**Photo count** compares manual entries for before and after photographs. Add photos with the file picker, drop zone or mobile camera. Replacing a photo clears its column. Click the progress steps to navigate. Use plus and minus or type a count. Minus on an empty count sets zero. Review every row before filling blanks with zero. The change column shows after minus before. Missing and extra items appear separately even when the total stays the same. Export the CSV when all rows are complete. Matching totals never establish clinical clearance. Photos remain in the browser and are lost on refresh.
 
 **Video monitor** accepts uploaded MP4, MOV or AVI files and camera 0 on the Streamlit host. Select a detector, adjust the green table boundary and press Start. YOLO11s V2 is preferred when installed. Keep the view still until the initial inventory locks. Stop to export inventory and movement CSVs. Changing source, weights or settings, clearing the session or restarting clears the video review. Manual entries are independent.
 
@@ -43,6 +43,8 @@ Use only trusted fine-tuned checkpoints in `artifacts/models/` with the exact [c
 Inventory starts after at least three seconds and a steady 0.7-second window with repeated observations of every active ID. The first accepted count can be wrong, especially if playback starts mid-movement. Each active ID keeps its inventory class and conflicting predictions are flagged. A changed class count must persist for about 0.8 seconds after tracking stabilizes. Decreases are estimated removals, increases that close a deficit are returns and other increases are extras. Loss of all strong observations with three or more counted items freezes the inventory and raises a warning. Timing is frame-based, using file FPS or a webcam startup estimate with a 5 FPS minimum. Slow hardware may increase delays. Holding tracks reduces flicker but can delay true removals. A long occlusion or class error can still create a false movement. Check unresolved states, missing items and extras manually. Matching totals do not demonstrate clinical safety.
 
 ## Inspect the measurements
+
+The optional photo tally test runs outside Streamlit with simulated image decoding. With Node 22 or newer, run `npm install --prefix tmp/layout-test --ignore-scripts --no-save jsdom@26.1.0` and `node --test tests/photo_count.mjs`. Node is only needed for this test.
 
 Open these notebooks from the root or notebooks folder using Jupyter with the project environment. They read saved results without running inference on the holdout.
 

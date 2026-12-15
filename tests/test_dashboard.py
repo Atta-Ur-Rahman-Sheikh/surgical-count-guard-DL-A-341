@@ -5,6 +5,19 @@ from importlib.util import find_spec
 
 @unittest.skipUnless(find_spec("streamlit"), "Install dashboard dependencies")
 class DashboardTests(unittest.TestCase):
+    def test_unreadable_uploads(self):
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_file(str(Path("app.py").resolve()), default_timeout=60).run()
+        app.file_uploader[0].upload("broken.mp4", b"invalid", "video/mp4").run()
+        self.assertFalse(app.exception)
+        self.assertIn("first frame", app.error[0].value)
+        self.assertTrue(next(b for b in app.button if b.label == "Start").disabled)
+        app.button_group[0].set_value("Confidence check").run()
+        if app.file_uploader:
+            app.file_uploader[0].upload("broken.jpg", b"invalid", "image/jpeg").run()
+            self.assertFalse(app.exception)
+            self.assertIn("JPEG or PNG", app.error[0].value)
+
     def test_manual_review(self):
         from streamlit.testing.v1 import AppTest
 
@@ -18,6 +31,8 @@ class DashboardTests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertEqual(len(app.session_state["ledger"]), 1)
         next(b for b in app.button if b.label == "Clear session").click().run()
+        self.assertTrue(app.session_state["ledger"])
+        next(b for b in app.button if b.label == "Clear everything").click().run()
         self.assertFalse(app.exception)
         self.assertFalse(app.session_state["ledger"])
 
@@ -46,6 +61,7 @@ class DashboardTests(unittest.TestCase):
             from streamlit.testing.v1 import AppTest
             app = AppTest.from_file(str(Path("app.py").resolve()), default_timeout=30).run()
             app.file_uploader[0].upload("fixture.avi", Path(path).read_bytes(), "video/avi").run()
+            self.assertTrue(any("Opening frame" in s.value for s in app.caption))
             next(b for b in app.button if b.label == "Start").click().run()
             self.assertFalse(app.exception)
             self.assertEqual(app.session_state["index"], 1)

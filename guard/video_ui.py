@@ -21,7 +21,7 @@ def inventory_html(review, tracks, running):
         rows.append(f'<tr class="{style}"><td>{title(name)}{flag}<small>{ids}</small></td>'
                     f'<td>{review.initial.get(name,"–")}</td><td>{count}</td>'
                     f'<td>{format(delta,"+d") if delta else "·"}</td></tr>')
-    label = f"Initial count at frame {review.baseline_frame}" if ready else "Waiting for a steady view"
+    label = f"✓ Initial count locked at frame {review.baseline_frame}" if ready else "Waiting for a steady view"
     return (f'<section class="cg-auto"><div class="cg-line"><strong>Table inventory</strong>'
             f'<span>{"Live" if running else "Stopped"}</span></div>'
             f'<div class="cg-totals"><div>Initial <b>{first}</b></div>'
@@ -37,6 +37,8 @@ def alert_html(r, running, incomplete=False):
     for k,delta in r.differences.items():
         issues.append(f'{abs(delta)} {"missing" if delta<0 else "extra"} · {title(k)}')
     notes = [escape(r.warning)] if r.warning else []
+    if running and not r.initial:
+        notes = ["Keep instruments still and the full table visible until the count locks."]
     if r.held:
         notes.append(f"{r.held} temporarily held")
     if r.weak:
@@ -53,10 +55,10 @@ def alert_html(r, running, incomplete=False):
         heading = "Count discrepancy" if running else "Final discrepancy · recount required"
         tone = "red"
     elif notes or not r.initial:
-        heading = "Review required" if r.initial else ("Establishing inventory" if running else "No initial count")
+        heading = "Review required" if r.initial else ("Waiting for a steady view…" if running else "No initial count")
         tone = "gold"
     else:
-        heading = "Estimated counts match" if running else "Final estimates match"
+        heading = "✓ Initial count locked · Estimates match" if running else "Final estimates match"
         tone = "neutral"
     if not running:
         notes.append("Verify manually before closing the session.")

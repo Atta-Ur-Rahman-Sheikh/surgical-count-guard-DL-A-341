@@ -100,7 +100,7 @@ class InventoryTest(unittest.TestCase):
             app = AppTest.from_file("../app.py",default_timeout=30).run()
             if not any(s.label=="Detector" for s in app.selectbox):
                 self.skipTest("No local model installed")
-            app.radio[0].set_value("Local webcam").run()
+            app.button_group[0].set_value("Local webcam").run()
             video.return_value.read.return_value = (np.zeros((120,180,3),np.uint8),[],review)
             video.return_value.index = self.n
             next(b for b in app.button if b.label=="Start").click().run()

@@ -13,13 +13,13 @@
 <button data-page="count" aria-current="page"><svg><use href="#camera"/></svg>Photo count</button>
 <button data-page="video"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-4v12l-6-4z"/></svg>Video monitor</button>
 </nav>
-<span class="mode"><i></i>Simulation</span></header>
+</header>
 <main id="count">
 <section class="hero">
 <div class="intro"><div class="kicker"><span></span> Manual review</div>
 <h1>Instrument count</h1>
-<p>Add photos from before and after the procedure. Enter the quantities by hand to check for differences.</p>
-<button class="primary" id="begin"><span>Add before photo</span><svg><use href="#arrow"/></svg></button></div>
+<p>Add both photos, then count each instrument by hand.</p>
+</div>
 <div class="art" aria-hidden="true"><svg class="guides" viewBox="0 0 660 380">
 <g stroke="currentColor" stroke-width=".75" opacity=".64" fill="none">
 <path stroke-dasharray="2 5" d="M14 180H658M365 9V358M26 290 637 91"/>
@@ -30,19 +30,19 @@
 <div class="metal"></div></div>
 </section>
 <section id="workspace" aria-label="Review photos and counts">
-<div class="section-head"><div class="steps" aria-label="Photo progress"><span id="s-before">Before</span><i></i><span id="s-after">After</span><i></i><span id="s-tally">Tally</span></div><button id="clear" disabled><svg><use href="#reset"/></svg>Reset count</button></div>
+<div class="section-head"><div class="steps" role="group" aria-label="Photo progress"><button id="s-before">Before</button><i></i><button id="s-after">After</button><i></i><button id="s-tally">Tally</button></div><span id="hint" role="status"></span><button id="clear" disabled><svg><use href="#reset"/></svg>Reset count</button></div>
+<div id="verdict" hidden><div class="message" role="status"></div><button id="export" hidden>Export CSV <svg viewBox="0 0 24 24"><path d="M12 3v12m-6-6 6 6 6-6M3 15v6h18v-6"/></svg></button></div>
 <div class="desk">
 <div id="before" class="frame"></div><div id="after" class="frame"></div>
-<section class="tally"><div class="top"><h3><svg><use href="#list"/></svg> Tally</h3><span id="progress"></span></div>
+<section class="tally" tabindex="-1" aria-label="Manual tally"><div class="top"><h3><svg><use href="#list"/></svg> Tally</h3><span id="progress"></span></div>
 <div class="meter"><div></div></div>
-<div class="labels"><span>Instrument</span><span>Before</span><span>After</span></div><div class="rows"></div>
+<div class="scroll"><div class="labels"><span>Instrument</span><span>Before</span><span>After</span><span>Change</span></div><div class="rows"></div></div>
 <div class="tools"><button id="zeros" disabled>Fill blanks with 0</button><button id="next">Next blank <svg><use href="#arrow"/></svg></button></div></section>
-<div id="verdict"><div class="message" role="status">Add the before photo to begin.</div><button id="check" class="primary">Compare counts<svg><use href="#arrow"/></svg></button></div>
 </div>
 <div class="foot">Simulation only. Always verify the final count independently.</div>
 </section></main>
-<main id="video" hidden><h2>Video monitor</h2><p>Choose a recording or webcam and press Start. For a single photo, select Confidence check.</p></main>
+<main id="video" hidden><h2>Video monitor</h2><p>Track a recording or webcam feed, or check detection confidence on a single image.</p></main>
 <dialog id="viewer"><div class="top"><h3></h3><button id="close">Close ×</button></div><div class="view"></div></dialog>
-<dialog id="confirm"><h3>Reset this count?</h3><p>Both photos and all manual entries will be cleared.</p><div class="actions"><button id="cancel">Keep working</button><button id="discard" class="primary">Reset count</button></div></dialog>
+<dialog id="confirm" aria-label="Confirm reset"><h3>Reset this count?</h3><p>Both photos and all manual entries will be cleared.</p><div class="actions"><button id="cancel">Keep working</button><button id="discard" class="primary">Reset count</button></div></dialog>
 <details><summary>About this simulation</summary><p>Photos stay in this browser. Refreshing clears the session. Photo counts are manual. Video estimates use YOLO11 and stabilized ByteTrack IDs. A return means the estimated class count recovered. The system cannot verify the identity of a physical instrument. Video scores are raw. Confidence check uses a separate calibration for three instrument families. Verify all counts by hand. Never use this prototype for clinical decisions.</p></details>
 </div>
