@@ -24,7 +24,7 @@ class ScaffoldTests(unittest.TestCase):
             self.assertTrue(read_labels(p))
 
     def test_notebooks(self):
-        for path in Path("notebooks").glob("*.ipynb"):
+        for path in Path("notebooks").rglob("*.ipynb"):
             self.assertEqual(json.loads(path.read_text(encoding="utf8"))["nbformat"], 4)
 
     def test_invalid_box(self):

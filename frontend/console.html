@@ -41,8 +41,8 @@
 </div>
 <div class="foot">Simulation only. Always verify the final count independently.</div>
 </section></main>
-<main id="video" hidden><h2>Video monitor</h2><p>Choose a recording or webcam, then press Start. Stop to review discrepancies and export the session.</p></main>
+<main id="video" hidden><h2>Video monitor</h2><p>Choose a recording or webcam and press Start. For a single photo, select Confidence check.</p></main>
 <dialog id="viewer"><div class="top"><h3></h3><button id="close">Close ×</button></div><div class="view"></div></dialog>
 <dialog id="confirm"><h3>Reset this count?</h3><p>Both photos and all manual entries will be cleared.</p><div class="actions"><button id="cancel">Keep working</button><button id="discard" class="primary">Reset count</button></div></dialog>
-<details><summary>About this simulation</summary><p>Photos stay in this browser. Refreshing clears the session. Photo counts are manual. Video estimates use YOLO11 and stabilized ByteTrack IDs. A return means the estimated class count recovered. The system cannot verify the identity of a physical instrument. Scores are uncalibrated. Verify all counts by hand. Never use this prototype for clinical decisions.</p></details>
+<details><summary>About this simulation</summary><p>Photos stay in this browser. Refreshing clears the session. Photo counts are manual. Video estimates use YOLO11 and stabilized ByteTrack IDs. A return means the estimated class count recovered. The system cannot verify the identity of a physical instrument. Video scores are raw. Confidence check uses a separate calibration for three instrument families. Verify all counts by hand. Never use this prototype for clinical decisions.</p></details>
 </div>

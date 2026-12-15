@@ -78,6 +78,11 @@ class Video:
             self.close()
             raise ValueError("Could not open the source. Check camera access or video codec.")
         self.index = 0
+        self.frame_count = 0
+        if not self.webcam:
+            total = self.capture.get(cv2.CAP_PROP_FRAME_COUNT)
+            if 0 < total < 2**31:
+                self.frame_count = int(total)
         fps = self.capture.get(cv2.CAP_PROP_FPS)
         self.fps = fps if 5<=fps<=120 else 30
         if self.model is not None:

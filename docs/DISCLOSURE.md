@@ -16,3 +16,5 @@ For V2, Codex prepared the multiview downloader and class mapping, cutout masks 
 Codex also prepared a separate experimental tracking and rendering workflow in guard/table_tracks.py and guard/review_table.py. Tracker heuristics were adjusted using all three team videos. Treat those clips as development demonstrations, exclude them from independent tracking evaluation and check course eligibility before submitting this work.
 
 Codex subsequently integrated stabilized tracking into the Streamlit webcam and file paths and implemented the automatic class-count estimates, event logic, review interface, exports and tests. These methods go beyond boilerplate. Obtain instructor guidance and independently implement assessed methods where required.
+
+The V2 study used Codex for the ONNX evaluation, CPU pilot, training launcher, analysis scripts, figures, dashboard confidence check, testing and technical draft. The metrics come from recorded runs and supplied archives. The team must supply its own verified individual contributions.

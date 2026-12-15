@@ -12,3 +12,4 @@ artifacts/
 *.cache
 .ipynb_checkpoints/
 tmp/
+*.zip

@@ -1,5 +1,7 @@
 # Data register
 
+For the current dataset see [V2 release](RELEASE-V2.md) and [V2 source register](SOURCES-V2.md). The following notes document the original V1 selection.
+
 See [the prepared UR5 release](RELEASE.md) and [source notices](SOURCES.md) for the actual dataset. The alternatives below were screened but excluded.
 
 **Original candidate (API key required)** — [UIUWorkspace, Different Surgical Tools, Roboflow Universe, May 2024](https://universe.roboflow.com/uiuworkspace/different-surgical-tools), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Publisher lists 7,450 images and 12 classes. Strong overlap with Mayo scissors, sponge forceps, needle holders and artery forceps. The overview lacks capture provenance. Request original unaugmented YOLO images and source groups, record export version, attribution, modifications and checksum. Inspect sample overlays per class and check whether scalpel includes a blade. Review names against the export before mapping. Do not infer session independence from random filenames.

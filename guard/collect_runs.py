@@ -5,6 +5,20 @@ from pathlib import Path
 SEEDS = (17,42,73)
 VARIANTS = ('baseline','architecture','resolution','augmentation','loss_weight','focal','real')
 OUT = Path('artifacts/study')
+ARCHIVES = Path('artifacts/kaggle/v2')
+
+
+def locate(filename, root=Path('.')):
+    """Accept Kaggle downloads in the archive folder or the old project root."""
+    candidates = [root / ARCHIVES / filename, root / filename]
+    available = [p for p in candidates if p.is_file()]
+    if len(available) == 2:
+        def checksum(path):
+            with path.open("rb") as fp:
+                return hashlib.file_digest(fp, "sha256").digest()
+        if checksum(available[0]) != checksum(available[1]):
+            raise ValueError(f"Conflicting copies of {filename}. Check both locations.")
+    return available[0] if available else candidates[0]
 
 
 def collect():
@@ -21,7 +35,7 @@ def collect():
             real=variant=='real'
             job='baseline' if real else variant
             mode='real' if real else 'mixed'
-            path=Path(f'v2-{job}-{seed}-{mode}.zip')
+            path=locate(f'v2-{job}-{seed}-{mode}.zip')
             if not path.exists():
                 todo.append(path.name)
                 continue
@@ -49,7 +63,7 @@ def collect():
             deltas=[d[s]['map5095']-collected['baseline'][s]['map5095'] for s in SEEDS]
             results[v]=dict(mean=statistics.mean(scores),sd=statistics.stdev(scores),
                             paired_delta=statistics.mean(deltas),paired_sd=statistics.stdev(deltas))
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(exist_ok=True, parents=True)
     (OUT/'ablations.json').write_text(json.dumps(dict(runs=collected,complete=results,missing=todo),indent=2))
     print('Verified',sum(map(len,collected.values())),'Missing',len(todo),'Complete comparisons',results)
 

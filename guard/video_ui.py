@@ -32,7 +32,7 @@ def inventory_html(review, tracks, running):
             f'<tbody>{"".join(rows)}</tbody></table></section>')
 
 
-def alert_html(r, running):
+def alert_html(r, running, incomplete=False):
     issues = []
     for k,delta in r.differences.items():
         issues.append(f'{abs(delta)} {"missing" if delta<0 else "extra"} · {title(k)}')
@@ -45,7 +45,11 @@ def alert_html(r, running):
         notes.append(f"{r.conflicts} class conflicts")
     if r.pending:
         notes.append("Pending changes in " + ", ".join(title(k) for k in r.pending))
-    if issues:
+    if incomplete:
+        heading = "Incomplete recording · recount required" if issues else "Incomplete review"
+        tone = "red" if issues else "gold"
+        notes.append("Only the processed frames are included.")
+    elif issues:
         heading = "Count discrepancy" if running else "Final discrepancy · recount required"
         tone = "red"
     elif notes or not r.initial:

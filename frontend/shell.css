@@ -5,7 +5,8 @@ body:not(.video-mode) .st-key-video{display:none}
 .st-key-video{background:#210d0866;padding:24px;border:1px solid #fff3df45;border-radius:4px}
 .st-key-video [data-testid="stForm"]{background:#1e07045e}
 .st-key-video .stButton button,.st-key-video .stFormSubmitButton button{border-radius:2px}
-.st-key-video [data-testid="stBaseButton-primary"]{color:#210a05}
+.st-key-video [data-testid="stBaseButton-primary"]:enabled{color:#210a05;background:#fff3e3}
+.st-key-video [data-testid="stBaseButton-primary"]:disabled{color:#e2c6b4!important;background:#523327!important;border-color:#886450!important;opacity:1}
 @media(max-width:700px){.stMainBlockContainer{padding:0 16px 3rem!important}.st-key-video{padding:12px}}
 
 

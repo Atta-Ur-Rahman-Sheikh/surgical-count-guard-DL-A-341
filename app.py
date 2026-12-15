@@ -22,6 +22,8 @@ def stop():
     state.running = False
     video = state.pop("video", None)
     if video is not None:
+        if not video.webcam and not state.get("finished"):
+            state.incomplete = True
         video.close()
     temp = state.pop("temporary", None)
     if temp:
@@ -30,7 +32,8 @@ def stop():
 
 def reset():
     stop()
-    for key in ("frame", "review", "problem", "ledger", "index", "tracks", "manual"):
+    for key in ("frame", "review", "problem", "ledger", "index", "tracks", "manual",
+                "finished", "incomplete", "frame_count"):
         state.pop(key, None)
 
 
@@ -83,6 +86,7 @@ with st.container(key="video"):
                         state.temporary = path = tmp.name
                         tmp.write(upload.getbuffer())
                 state.video = Video(path, weights)
+                state.frame_count = 0 if state.video.webcam else state.video.frame_count
                 state.running = True
             except Exception as exc:
                 stop()
@@ -119,7 +123,9 @@ with st.container(key="video"):
             report = pd.DataFrame([dict(instrument=k, initial=review.initial[k], current=review.current[k],
                                         difference=review.differences.get(k,0), uncertain=review.uncertain.get(k,0),
                                         pending=review.pending.get(k), warning=review.warning,
-                                        baseline_frame=review.baseline_frame, last_frame=state.index)
+                                        baseline_frame=review.baseline_frame, last_frame=state.index,
+                                        incomplete=bool(state.get("incomplete")), detector=weights.name,
+                                        source=source, confidence_floor=confidence, roi=str(roi))
                                    for k in NAMES])
             st.download_button("Save estimated inventory", report.to_csv(index=False),
                                "inventory.csv", "text/csv")
@@ -150,7 +156,7 @@ with st.container(key="video"):
             action = b.selectbox("Manual observation", ["Removed","Returned","Occluded","Unsure"])
             number = c.number_input("Frame", min_value=0, step=1)
             if d.form_submit_button("Record"):
-                state.ledger.append(dict(frame=number, instrument=tool, event=action, source="Manual"))
+                state.ledger.append(dict(frame=number, instrument=tool, event=action, quantity=1, source="Manual"))
     events = list(state.ledger) + (review.history if review else [])
     if events and not state.running:
         st.subheader("Movement log")
@@ -166,21 +172,30 @@ with st.container(key="video"):
                 if item is None:
                     if state.video.webcam or not state.index:
                         state.problem = "Frame unavailable. Check the camera or recording."
+                        state.incomplete = True
+                    elif state.index < state.frame_count:
+                        state.problem = "Playback ended before the reported last frame. Check the recording."
+                    else:
+                        state.finished = True
                     stop()
                     st.rerun()
                 state.frame, state.tracks, state.review = item
                 state.index = state.video.index
             except Exception as exc:
+                state.incomplete = True
                 stop()
                 state.problem = str(exc)
                 st.rerun()
         if "frame" in state:
             frame_slot.image(state.frame, channels="BGR", width="stretch")
-            detail.caption(f'{"Processing" if state.running else "Stopped"}  ·  Frame {state.index}')
+            status = "Processing" if state.running else ("Finished" if state.get("finished") else "Stopped")
+            total = state.get("frame_count", 0)
+            progress = f" of {total}" if total else ""
+            detail.caption(f"{status}  ·  Frame {state.index}{progress}")
         if weights and state.get("review"):
             r = state.review
             inventory_slot.markdown(inventory_html(r,state.tracks,state.running), unsafe_allow_html=True)
-            alert_slot.markdown(alert_html(r,state.running), unsafe_allow_html=True)
+            alert_slot.markdown(alert_html(r,state.running,state.get("incomplete",False)), unsafe_allow_html=True)
             log_slot.markdown(recent_html(r.history), unsafe_allow_html=True)
 
     advance()
