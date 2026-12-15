@@ -102,7 +102,7 @@ def opening_frame(upload):
 
 
 console()
-st.caption("Private classroom demo · Use simulated images and videos only. Files are processed on this server. Live webcam mode is available in the local app.")
+st.caption("Classroom demo · Use simulated images and videos only. Files are processed on this server. Live webcam mode is available in the local app.")
 with st.container(key="video"):
     with st.container(key="sourcebar"):
         tabs, picker = st.columns([1.55,1], gap="medium", vertical_alignment="center")

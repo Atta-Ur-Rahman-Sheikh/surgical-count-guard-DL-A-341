@@ -1,0 +1,378 @@
+{
+  "clips": {
+    "1": {
+      "initial": {
+        "bowl": 2,
+        "sponge_forceps": 1,
+        "scalpel_family": 1,
+        "scissors": 2,
+        "thumb_forceps": 2,
+        "bone_cutter": 1,
+        "ring_clamp": 9,
+        "wire_retractor": 1,
+        "rongeur": 1,
+        "kidney_tray": 1,
+        "small_cutter": 1
+      },
+      "final": {
+        "bowl": 2,
+        "sponge_forceps": 1,
+        "scalpel_family": 1,
+        "scissors": 2,
+        "thumb_forceps": 2,
+        "bone_cutter": 1,
+        "ring_clamp": 7,
+        "wire_retractor": 1,
+        "rongeur": 1,
+        "kidney_tray": 1,
+        "small_cutter": 1
+      },
+      "estimated_initial": {
+        "bowl": 2,
+        "sponge_forceps": 1,
+        "scalpel_family": 1,
+        "scissors": 2,
+        "thumb_forceps": 2,
+        "bone_cutter": 1,
+        "ring_clamp": 9,
+        "wire_retractor": 1,
+        "rongeur": 1,
+        "kidney_tray": 1,
+        "small_cutter": 1
+      },
+      "estimated_final": {
+        "bowl": 2,
+        "sponge_forceps": 1,
+        "scalpel_family": 1,
+        "scissors": 2,
+        "thumb_forceps": 2,
+        "bone_cutter": 1,
+        "ring_clamp": 7,
+        "wire_retractor": 1,
+        "rongeur": 1,
+        "kidney_tray": 1,
+        "small_cutter": 1
+      },
+      "lock": 114,
+      "locked": 411,
+      "total_ok": 353,
+      "exact": 353,
+      "absolute_error": 58,
+      "gt": 63,
+      "pred": 62,
+      "matched": 62,
+      "correct": 62,
+      "idtp": 60,
+      "checkpoints": [
+        {
+          "frame": 110,
+          "truth": 22,
+          "tracks": 22,
+          "matched": 22
+        },
+        {
+          "frame": 300,
+          "truth": 21,
+          "tracks": 20,
+          "matched": 20
+        },
+        {
+          "frame": 524,
+          "truth": 20,
+          "tracks": 20,
+          "matched": 20
+        }
+      ],
+      "events": 2,
+      "post_lock_events": 2,
+      "alerts": 2,
+      "hits": {
+        "1": [
+          0.601
+        ],
+        "2": [
+          1.335,
+          0.601
+        ],
+        "3": [
+          1.335,
+          0.601
+        ]
+      },
+      "post_hits": {
+        "1": [
+          0.601
+        ],
+        "2": [
+          1.335,
+          0.601
+        ],
+        "3": [
+          1.335,
+          0.601
+        ]
+      },
+      "history": [
+        {
+          "frame": 221,
+          "instrument": "ring_clamp",
+          "event": "Removed",
+          "quantity": 1,
+          "source": "Automatic estimate"
+        },
+        {
+          "frame": 449,
+          "instrument": "ring_clamp",
+          "event": "Removed",
+          "quantity": 1,
+          "source": "Automatic estimate"
+        }
+      ]
+    },
+    "2": {
+      "initial": {
+        "bowl": 2,
+        "sponge_forceps": 1,
+        "scalpel_family": 1,
+        "scissors": 2,
+        "thumb_forceps": 2,
+        "bone_cutter": 1,
+        "ring_clamp": 7,
+        "wire_retractor": 1,
+        "rongeur": 1,
+        "kidney_tray": 1,
+        "small_cutter": 1
+      },
+      "final": {
+        "bowl": 2,
+        "sponge_forceps": 1,
+        "scalpel_family": 1,
+        "scissors": 2,
+        "thumb_forceps": 2,
+        "bone_cutter": 1,
+        "ring_clamp": 9,
+        "wire_retractor": 1,
+        "rongeur": 1,
+        "kidney_tray": 1,
+        "small_cutter": 1
+      },
+      "estimated_initial": {
+        "bowl": 2,
+        "sponge_forceps": 1,
+        "scalpel_family": 1,
+        "scissors": 2,
+        "thumb_forceps": 2,
+        "bone_cutter": 1,
+        "ring_clamp": 7,
+        "wire_retractor": 1,
+        "rongeur": 1,
+        "kidney_tray": 1,
+        "small_cutter": 1
+      },
+      "estimated_final": {
+        "bowl": 2,
+        "sponge_forceps": 1,
+        "scalpel_family": 1,
+        "scissors": 2,
+        "thumb_forceps": 2,
+        "bone_cutter": 1,
+        "ring_clamp": 9,
+        "wire_retractor": 1,
+        "rongeur": 1,
+        "kidney_tray": 1,
+        "small_cutter": 1
+      },
+      "lock": 135,
+      "locked": 391,
+      "total_ok": 391,
+      "exact": 391,
+      "absolute_error": 0,
+      "gt": 87,
+      "pred": 88,
+      "matched": 87,
+      "correct": 87,
+      "idtp": 87,
+      "checkpoints": [
+        {
+          "frame": 65,
+          "truth": 21,
+          "tracks": 22,
+          "matched": 21
+        },
+        {
+          "frame": 150,
+          "truth": 22,
+          "tracks": 22,
+          "matched": 22
+        },
+        {
+          "frame": 210,
+          "truth": 22,
+          "tracks": 22,
+          "matched": 22
+        },
+        {
+          "frame": 525,
+          "truth": 22,
+          "tracks": 22,
+          "matched": 22
+        }
+      ],
+      "events": 2,
+      "post_lock_events": 0,
+      "alerts": 2,
+      "hits": {
+        "1": [
+          0.0
+        ],
+        "2": [
+          0.0
+        ],
+        "3": [
+          2.832,
+          0.0
+        ]
+      },
+      "post_hits": {
+        "1": [],
+        "2": [],
+        "3": []
+      },
+      "history": [
+        {
+          "frame": 136,
+          "instrument": "ring_clamp",
+          "event": "Extra",
+          "quantity": 1,
+          "source": "Opening placement estimate",
+          "first_seen": 61
+        },
+        {
+          "frame": 136,
+          "instrument": "ring_clamp",
+          "event": "Extra",
+          "quantity": 1,
+          "source": "Opening placement estimate",
+          "first_seen": 116
+        }
+      ]
+    },
+    "3": {
+      "initial": {
+        "bowl": 2,
+        "sponge_forceps": 1,
+        "scalpel_family": 1,
+        "scissors": 2,
+        "thumb_forceps": 2,
+        "bone_cutter": 1,
+        "ring_clamp": 9,
+        "wire_retractor": 1,
+        "rongeur": 1,
+        "kidney_tray": 1,
+        "small_cutter": 1
+      },
+      "final": {
+        "bowl": 2,
+        "sponge_forceps": 1,
+        "scalpel_family": 1,
+        "scissors": 2,
+        "thumb_forceps": 2,
+        "bone_cutter": 1,
+        "ring_clamp": 9,
+        "wire_retractor": 1,
+        "rongeur": 1,
+        "kidney_tray": 1,
+        "small_cutter": 1
+      },
+      "estimated_initial": {
+        "bowl": 2,
+        "sponge_forceps": 1,
+        "scalpel_family": 1,
+        "scissors": 2,
+        "thumb_forceps": 2,
+        "bone_cutter": 1,
+        "ring_clamp": 9,
+        "wire_retractor": 1,
+        "rongeur": 1,
+        "kidney_tray": 1,
+        "small_cutter": 1
+      },
+      "estimated_final": {
+        "bowl": 2,
+        "sponge_forceps": 1,
+        "scalpel_family": 1,
+        "scissors": 2,
+        "thumb_forceps": 2,
+        "bone_cutter": 1,
+        "ring_clamp": 9,
+        "wire_retractor": 1,
+        "rongeur": 1,
+        "kidney_tray": 1,
+        "small_cutter": 1
+      },
+      "lock": 87,
+      "locked": 147,
+      "total_ok": 147,
+      "exact": 147,
+      "absolute_error": 0,
+      "gt": 66,
+      "pred": 44,
+      "matched": 44,
+      "correct": 44,
+      "idtp": 44,
+      "checkpoints": [
+        {
+          "frame": 0,
+          "truth": 22,
+          "tracks": 0,
+          "matched": 0
+        },
+        {
+          "frame": 115,
+          "truth": 22,
+          "tracks": 22,
+          "matched": 22
+        },
+        {
+          "frame": 233,
+          "truth": 22,
+          "tracks": 22,
+          "matched": 22
+        }
+      ],
+      "events": 0,
+      "post_lock_events": 0,
+      "alerts": 0,
+      "hits": {
+        "1": [],
+        "2": [],
+        "3": []
+      },
+      "post_hits": {
+        "1": [],
+        "2": [],
+        "3": []
+      },
+      "history": []
+    }
+  },
+  "totals": {
+    "locked": 949,
+    "total_ok": 891,
+    "exact": 891,
+    "absolute_error": 58,
+    "gt": 216,
+    "pred": 194,
+    "matched": 193,
+    "correct": 193,
+    "idtp": 191,
+    "events": 4,
+    "post_lock_events": 2,
+    "alerts": 4,
+    "idf1": 0.9317073170731708,
+    "total_accuracy": 0.9388830347734457,
+    "mae": 0.06111696522655427,
+    "final_exact": 3,
+    "final_total_ok": 3
+  }
+}
