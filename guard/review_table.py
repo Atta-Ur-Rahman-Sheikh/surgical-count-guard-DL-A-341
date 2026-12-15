@@ -5,7 +5,7 @@ The --reuse option consumes previously generated clip-N JSONL files.
 import argparse
 import os
 
-def detect():
+def detect(output='artifacts/video-v2-stable'):
     import os
     from pathlib import Path
     os.environ['YOLO_CONFIG_DIR']=str(Path('.ultralytics').resolve())
@@ -16,7 +16,7 @@ def detect():
     from guard.data import NAMES
     torch.set_num_threads(4)
     cv2.setNumThreads(1)
-    dest=Path('artifacts/video-v2-stable')
+    dest=Path(output)
     dest.mkdir(exist_ok=True)
     pt=Path('artifacts/models/yolo11s-v2-seed17-mixed-best.pt')
     assert hashlib.sha256(pt.read_bytes()).hexdigest()=='349974de0e1adad9022e94c42d52e2a6219d6ff8e6593ff6ca73b9a8643fccae'

@@ -94,6 +94,8 @@ class Video:
         self.fps = fps if (5 if self.webcam else 0.1)<=fps<=240 else 30
         if self.model is not None:
             self.tracker = TableTracker(self.fps)
+            from guard.scene import Scene
+            self.scene = Scene()
             if engine is None:
                 self.engine = Accountability(self.fps)
 
@@ -117,6 +119,7 @@ class Video:
                     self.tracker.set_rate(self.fps)
                     self.engine = Accountability(self.fps)
             tracks = self.tracker.update(raw,frame.shape,roi)
+            self.scene.update(frame,tracks,self.index,self.tracker,bool(getattr(self.engine,'initial',{})),raw)
         height,width = frame.shape[:2]
         x1,y1,x2,y2 = roi
         bounds = (int(width*x1),int(height*y1),int(width*x2),int(height*y2))

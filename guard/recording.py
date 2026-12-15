@@ -23,6 +23,8 @@ def metrics(review):
 
 def event_text(event, fps):
     name = event["instrument"].replace("_"," ")
+    if 'first_seen' in event:
+        return f'{timestamp(event["first_seen"],fps)}  Setup +1 {name} (first seen)'
     return f'{timestamp(event["frame"],fps)}  {event["event"]} {event["quantity"]} x {name}'
 
 

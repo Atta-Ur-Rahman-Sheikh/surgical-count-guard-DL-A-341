@@ -30,11 +30,12 @@ def package(name, patterns):
 
 
 evidence = [
+    "artifacts/video-revised/hashes.json","artifacts/video-revised/stable-*.jsonl","artifacts/study/video-original.csv",
     "README.md", "app.py", "requirements.txt", ".streamlit/config.toml",
     "guard/*.py", "tools/*.py", "tests/*.py", "tests/*.mjs", "frontend/*", "configs/*.json",
     "configs/ur5e.sha256", "preview.ps1", "notebooks/legacy/*.ipynb", "docs/legacy/*.tex",
-    "annotations/classes.json", "annotations/*.txt", "docs/*.md", "docs/*-v2.tex",
-    "docs/pilot-*.tex", "docs/Count-Guard-AI341.pdf", "requirements-analysis.txt",
+    "annotations/video.json", "artifacts/study/video-timeline.csv", "artifacts/video-v2-stable/stable-*.jsonl", "artifacts/demos/cim*.mp4", "artifacts/demos/handling*.mp4", "annotations/classes.json", "annotations/*.txt", "docs/*.md", "docs/*-v2.tex",
+    "docs/pilot-*.tex", "docs/report-v2.pdf", "requirements-analysis.txt",
     "artifacts/study/training-*.csv", "artifacts/study/kaggle-validation.csv", "artifacts/study/training-rows.tex", "notebooks/*.ipynb",
     "data/audit.json", "data/v2/audit.json", "artifacts/v2-check/validation.csv",
     "artifacts/video-v2-stable/comparison.csv", "artifacts/study/*.json",
@@ -48,4 +49,5 @@ models = [
 ]
 package("countguard-evidence", evidence)
 package("countguard-models-v2", models)
-package("Count-Guard-AI341", evidence + models)
+package("Count-Guard-AI341", evidence + models + ["artifacts/demos/revised-*.mp4"])
+

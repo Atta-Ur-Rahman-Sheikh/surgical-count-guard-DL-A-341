@@ -1,0 +1,1478 @@
+{
+  "reviewer": "AI visual review of original clips, provisional",
+  "grid": [
+    854,
+    480
+  ],
+  "origin": 0,
+  "families": {
+    "upper_bowl": "bowl",
+    "lower_bowl": "bowl",
+    "sponge": "sponge_forceps",
+    "scalpel": "scalpel_family",
+    "lower_scissors": "scissors",
+    "left_thumb": "thumb_forceps",
+    "right_thumb": "thumb_forceps",
+    "bone": "bone_cutter",
+    "left_ring": "ring_clamp",
+    "diagonal_ring": "ring_clamp",
+    "upper_scissors": "scissors",
+    "wire": "wire_retractor",
+    "pliers": "rongeur",
+    "middle_ring": "ring_clamp",
+    "upper_middle": "ring_clamp",
+    "upper_right_a": "ring_clamp",
+    "upper_right_b": "ring_clamp",
+    "right_ring": "ring_clamp",
+    "lower_ring": "ring_clamp",
+    "bent_ring": "ring_clamp",
+    "tray": "kidney_tray",
+    "small": "small_cutter"
+  },
+  "clips": {
+    "1": {
+      "file": "WhatsApp Video 2026-12-14 at 4.12.44 PM.mp4",
+      "sha256": "5f5316af44655c3193d7c986e8e3127c73114b342c9fb96009fa9c8ac2a48b4c",
+      "tracks_sha256": "003112d35b3b178d8706a3c45135a9596e598bef5a5a2b3f2f87b6ade9b0691f",
+      "fps": 29.973680254100685,
+      "frames": 525,
+      "width": 854,
+      "height": 480,
+      "initial": [
+        "upper_bowl",
+        "lower_bowl",
+        "sponge",
+        "scalpel",
+        "lower_scissors",
+        "left_thumb",
+        "right_thumb",
+        "bone",
+        "left_ring",
+        "diagonal_ring",
+        "upper_scissors",
+        "wire",
+        "pliers",
+        "middle_ring",
+        "upper_middle",
+        "upper_right_a",
+        "upper_right_b",
+        "right_ring",
+        "lower_ring",
+        "bent_ring",
+        "tray",
+        "small"
+      ],
+      "events": [
+        {
+          "frame": 180,
+          "id": "bent_ring",
+          "delta": -1
+        },
+        {
+          "frame": 430,
+          "id": "middle_ring",
+          "delta": -1
+        }
+      ],
+      "keyframes": {
+        "110": {
+          "upper_bowl": [
+            36,
+            225,
+            160,
+            338
+          ],
+          "lower_bowl": [
+            34,
+            332,
+            161,
+            450
+          ],
+          "sponge": [
+            123,
+            52,
+            180,
+            263
+          ],
+          "scalpel": [
+            199,
+            76,
+            217,
+            194
+          ],
+          "lower_scissors": [
+            208,
+            260,
+            268,
+            411
+          ],
+          "left_thumb": [
+            241,
+            58,
+            267,
+            198
+          ],
+          "right_thumb": [
+            267,
+            56,
+            318,
+            195
+          ],
+          "bone": [
+            290,
+            226,
+            388,
+            408
+          ],
+          "left_ring": [
+            309,
+            80,
+            357,
+            204
+          ],
+          "diagonal_ring": [
+            336,
+            45,
+            409,
+            199
+          ],
+          "upper_scissors": [
+            375,
+            43,
+            424,
+            166
+          ],
+          "wire": [
+            420,
+            287,
+            456,
+            365
+          ],
+          "pliers": [
+            461,
+            241,
+            519,
+            392
+          ],
+          "middle_ring": [
+            382,
+            139,
+            453,
+            260
+          ],
+          "upper_middle": [
+            426,
+            67,
+            488,
+            180
+          ],
+          "upper_right_a": [
+            497,
+            73,
+            566,
+            184
+          ],
+          "upper_right_b": [
+            541,
+            42,
+            613,
+            166
+          ],
+          "right_ring": [
+            582,
+            81,
+            636,
+            222
+          ],
+          "lower_ring": [
+            489,
+            171,
+            557,
+            301
+          ],
+          "bent_ring": [
+            565,
+            237,
+            638,
+            394
+          ],
+          "tray": [
+            627,
+            168,
+            821,
+            455
+          ],
+          "small": [
+            640,
+            5,
+            730,
+            160
+          ]
+        },
+        "300": {
+          "upper_bowl": [
+            33,
+            214,
+            155,
+            326
+          ],
+          "lower_bowl": [
+            31,
+            321,
+            158,
+            441
+          ],
+          "sponge": [
+            119,
+            42,
+            177,
+            252
+          ],
+          "scalpel": [
+            589,
+            232,
+            612,
+            376
+          ],
+          "lower_scissors": [
+            203,
+            252,
+            265,
+            399
+          ],
+          "left_thumb": [
+            238,
+            51,
+            264,
+            188
+          ],
+          "right_thumb": [
+            265,
+            47,
+            313,
+            184
+          ],
+          "bone": [
+            285,
+            214,
+            379,
+            397
+          ],
+          "left_ring": [
+            305,
+            70,
+            355,
+            196
+          ],
+          "diagonal_ring": [
+            332,
+            36,
+            406,
+            188
+          ],
+          "upper_scissors": [
+            373,
+            33,
+            420,
+            154
+          ],
+          "wire": [
+            415,
+            274,
+            452,
+            358
+          ],
+          "pliers": [
+            457,
+            233,
+            514,
+            388
+          ],
+          "middle_ring": [
+            378,
+            127,
+            447,
+            248
+          ],
+          "upper_middle": [
+            421,
+            57,
+            485,
+            169
+          ],
+          "upper_right_a": [
+            492,
+            64,
+            561,
+            177
+          ],
+          "upper_right_b": [
+            536,
+            32,
+            609,
+            154
+          ],
+          "right_ring": [
+            577,
+            70,
+            633,
+            211
+          ],
+          "lower_ring": [
+            483,
+            162,
+            554,
+            290
+          ],
+          "tray": [
+            622,
+            157,
+            814,
+            446
+          ],
+          "small": [
+            635,
+            0,
+            726,
+            151
+          ]
+        },
+        "524": {
+          "upper_bowl": [
+            25,
+            234,
+            149,
+            347
+          ],
+          "lower_bowl": [
+            23,
+            343,
+            155,
+            469
+          ],
+          "sponge": [
+            115,
+            52,
+            172,
+            271
+          ],
+          "scalpel": [
+            596,
+            247,
+            619,
+            395
+          ],
+          "lower_scissors": [
+            201,
+            268,
+            265,
+            424
+          ],
+          "left_thumb": [
+            231,
+            58,
+            258,
+            203
+          ],
+          "right_thumb": [
+            260,
+            55,
+            311,
+            196
+          ],
+          "bone": [
+            284,
+            228,
+            385,
+            421
+          ],
+          "left_ring": [
+            301,
+            78,
+            354,
+            210
+          ],
+          "diagonal_ring": [
+            329,
+            42,
+            406,
+            201
+          ],
+          "upper_scissors": [
+            370,
+            39,
+            423,
+            169
+          ],
+          "wire": [
+            406,
+            299,
+            457,
+            387
+          ],
+          "pliers": [
+            164,
+            84,
+            227,
+            229
+          ],
+          "upper_middle": [
+            422,
+            64,
+            488,
+            182
+          ],
+          "upper_right_a": [
+            495,
+            71,
+            565,
+            187
+          ],
+          "upper_right_b": [
+            540,
+            39,
+            617,
+            167
+          ],
+          "right_ring": [
+            581,
+            80,
+            639,
+            225
+          ],
+          "lower_ring": [
+            487,
+            173,
+            558,
+            308
+          ],
+          "tray": [
+            627,
+            165,
+            823,
+            466
+          ],
+          "small": [
+            638,
+            0,
+            731,
+            163
+          ]
+        }
+      }
+    },
+    "2": {
+      "file": "WhatsApp Video 2026-12-14 at 4.13.14 PM.mp4",
+      "sha256": "9397b181aca305775e3c6471c8b62120803fe8aa92c6aacd34ca891c773b350a",
+      "tracks_sha256": "9491829bbb819c75bbb23cd1496b897b758ac552353b0c3a7a5b96bdb0c7a664",
+      "fps": 30.011715600006085,
+      "frames": 526,
+      "width": 1920,
+      "height": 1080,
+      "initial": [
+        "upper_bowl",
+        "lower_bowl",
+        "sponge",
+        "scalpel",
+        "lower_scissors",
+        "left_thumb",
+        "right_thumb",
+        "bone",
+        "left_ring",
+        "diagonal_ring",
+        "upper_scissors",
+        "wire",
+        "pliers",
+        "upper_middle",
+        "upper_right_a",
+        "upper_right_b",
+        "right_ring",
+        "lower_ring",
+        "tray",
+        "small"
+      ],
+      "events": [
+        {
+          "frame": 50,
+          "id": "middle_ring",
+          "delta": 1
+        },
+        {
+          "frame": 135,
+          "id": "bent_ring",
+          "delta": 1
+        }
+      ],
+      "keyframes": {
+        "65": {
+          "upper_bowl": [
+            4,
+            219,
+            129,
+            332
+          ],
+          "lower_bowl": [
+            4,
+            324,
+            137,
+            444
+          ],
+          "sponge": [
+            90,
+            47,
+            148,
+            255
+          ],
+          "scalpel": [
+            560,
+            211,
+            586,
+            352
+          ],
+          "lower_scissors": [
+            181,
+            250,
+            243,
+            396
+          ],
+          "left_thumb": [
+            199,
+            48,
+            232,
+            186
+          ],
+          "right_thumb": [
+            233,
+            44,
+            278,
+            180
+          ],
+          "bone": [
+            261,
+            205,
+            359,
+            389
+          ],
+          "left_ring": [
+            272,
+            63,
+            323,
+            190
+          ],
+          "diagonal_ring": [
+            293,
+            30,
+            374,
+            183
+          ],
+          "upper_scissors": [
+            334,
+            24,
+            389,
+            150
+          ],
+          "wire": [
+            378,
+            267,
+            428,
+            352
+          ],
+          "pliers": [
+            139,
+            76,
+            201,
+            215
+          ],
+          "middle_ring": [
+            382,
+            132,
+            452,
+            261
+          ],
+          "upper_middle": [
+            387,
+            46,
+            451,
+            157
+          ],
+          "upper_right_a": [
+            458,
+            47,
+            527,
+            162
+          ],
+          "upper_right_b": [
+            501,
+            15,
+            572,
+            137
+          ],
+          "right_ring": [
+            544,
+            52,
+            594,
+            191
+          ],
+          "lower_ring": [
+            457,
+            146,
+            528,
+            272
+          ],
+          "tray": [
+            586,
+            131,
+            777,
+            404
+          ],
+          "small": [
+            593,
+            0,
+            686,
+            128
+          ]
+        },
+        "150": {
+          "upper_bowl": [
+            5,
+            225,
+            132,
+            337
+          ],
+          "lower_bowl": [
+            6,
+            331,
+            138,
+            456
+          ],
+          "sponge": [
+            92,
+            51,
+            151,
+            262
+          ],
+          "scalpel": [
+            566,
+            223,
+            590,
+            365
+          ],
+          "lower_scissors": [
+            183,
+            257,
+            245,
+            408
+          ],
+          "left_thumb": [
+            203,
+            53,
+            234,
+            193
+          ],
+          "right_thumb": [
+            237,
+            49,
+            282,
+            187
+          ],
+          "bone": [
+            264,
+            216,
+            361,
+            399
+          ],
+          "left_ring": [
+            276,
+            72,
+            327,
+            197
+          ],
+          "diagonal_ring": [
+            298,
+            37,
+            378,
+            190
+          ],
+          "upper_scissors": [
+            342,
+            32,
+            393,
+            156
+          ],
+          "wire": [
+            382,
+            279,
+            433,
+            363
+          ],
+          "pliers": [
+            143,
+            81,
+            204,
+            220
+          ],
+          "middle_ring": [
+            387,
+            139,
+            456,
+            269
+          ],
+          "upper_middle": [
+            391,
+            54,
+            456,
+            167
+          ],
+          "upper_right_a": [
+            463,
+            54,
+            532,
+            168
+          ],
+          "upper_right_b": [
+            506,
+            24,
+            579,
+            145
+          ],
+          "right_ring": [
+            550,
+            62,
+            600,
+            202
+          ],
+          "lower_ring": [
+            463,
+            154,
+            532,
+            282
+          ],
+          "bent_ring": [
+            467,
+            268,
+            557,
+            412
+          ],
+          "tray": [
+            594,
+            145,
+            785,
+            425
+          ],
+          "small": [
+            598,
+            0,
+            695,
+            141
+          ]
+        },
+        "210": {
+          "upper_bowl": [
+            28,
+            221,
+            150,
+            331
+          ],
+          "lower_bowl": [
+            27,
+            323,
+            155,
+            443
+          ],
+          "sponge": [
+            115,
+            53,
+            170,
+            259
+          ],
+          "scalpel": [
+            572,
+            235,
+            595,
+            373
+          ],
+          "lower_scissors": [
+            198,
+            256,
+            259,
+            402
+          ],
+          "left_thumb": [
+            226,
+            61,
+            255,
+            196
+          ],
+          "right_thumb": [
+            257,
+            58,
+            304,
+            190
+          ],
+          "bone": [
+            278,
+            219,
+            373,
+            397
+          ],
+          "left_ring": [
+            294,
+            80,
+            343,
+            201
+          ],
+          "diagonal_ring": [
+            319,
+            47,
+            393,
+            194
+          ],
+          "upper_scissors": [
+            360,
+            43,
+            407,
+            163
+          ],
+          "wire": [
+            394,
+            286,
+            443,
+            366
+          ],
+          "pliers": [
+            162,
+            84,
+            223,
+            220
+          ],
+          "middle_ring": [
+            398,
+            147,
+            467,
+            276
+          ],
+          "upper_middle": [
+            406,
+            68,
+            469,
+            175
+          ],
+          "upper_right_a": [
+            476,
+            69,
+            544,
+            180
+          ],
+          "upper_right_b": [
+            516,
+            41,
+            588,
+            160
+          ],
+          "right_ring": [
+            558,
+            80,
+            611,
+            215
+          ],
+          "lower_ring": [
+            473,
+            167,
+            540,
+            292
+          ],
+          "bent_ring": [
+            473,
+            278,
+            565,
+            416
+          ],
+          "tray": [
+            601,
+            162,
+            786,
+            434
+          ],
+          "small": [
+            611,
+            4,
+            700,
+            156
+          ]
+        },
+        "525": {
+          "upper_bowl": [
+            35,
+            243,
+            158,
+            349
+          ],
+          "lower_bowl": [
+            24,
+            346,
+            152,
+            473
+          ],
+          "sponge": [
+            117,
+            69,
+            189,
+            273
+          ],
+          "scalpel": [
+            576,
+            249,
+            601,
+            388
+          ],
+          "lower_scissors": [
+            222,
+            243,
+            284,
+            390
+          ],
+          "left_thumb": [
+            205,
+            76,
+            259,
+            211
+          ],
+          "right_thumb": [
+            252,
+            71,
+            290,
+            211
+          ],
+          "bone": [
+            297,
+            227,
+            395,
+            409
+          ],
+          "left_ring": [
+            289,
+            93,
+            340,
+            217
+          ],
+          "diagonal_ring": [
+            311,
+            57,
+            389,
+            211
+          ],
+          "upper_scissors": [
+            354,
+            50,
+            405,
+            177
+          ],
+          "wire": [
+            393,
+            301,
+            439,
+            386
+          ],
+          "pliers": [
+            159,
+            86,
+            220,
+            223
+          ],
+          "middle_ring": [
+            398,
+            160,
+            467,
+            291
+          ],
+          "upper_middle": [
+            403,
+            75,
+            469,
+            187
+          ],
+          "upper_right_a": [
+            475,
+            78,
+            543,
+            191
+          ],
+          "upper_right_b": [
+            516,
+            53,
+            589,
+            169
+          ],
+          "right_ring": [
+            559,
+            85,
+            611,
+            225
+          ],
+          "lower_ring": [
+            474,
+            176,
+            543,
+            304
+          ],
+          "bent_ring": [
+            465,
+            298,
+            566,
+            439
+          ],
+          "tray": [
+            602,
+            170,
+            793,
+            445
+          ],
+          "small": [
+            610,
+            7,
+            702,
+            163
+          ]
+        }
+      }
+    },
+    "3": {
+      "file": "WhatsApp Video 2026-12-14 at 4.13.25 PM.mp4",
+      "sha256": "6accba9495350b67f700b52ddbf194fc6ad859a0063f59493b08110d45c5f3b6",
+      "tracks_sha256": "094345a068a0d85d83e634cafd1a6ab397acd6d4dbe5938291a342ab6383a468",
+      "fps": 27.432412189578027,
+      "frames": 234,
+      "width": 854,
+      "height": 480,
+      "initial": [
+        "upper_bowl",
+        "lower_bowl",
+        "sponge",
+        "scalpel",
+        "lower_scissors",
+        "left_thumb",
+        "right_thumb",
+        "bone",
+        "left_ring",
+        "diagonal_ring",
+        "upper_scissors",
+        "wire",
+        "pliers",
+        "middle_ring",
+        "upper_middle",
+        "upper_right_a",
+        "upper_right_b",
+        "right_ring",
+        "lower_ring",
+        "bent_ring",
+        "tray",
+        "small"
+      ],
+      "events": [],
+      "keyframes": {
+        "0": {
+          "upper_bowl": [
+            24,
+            230,
+            158,
+            353
+          ],
+          "lower_bowl": [
+            24,
+            348,
+            165,
+            480
+          ],
+          "sponge": [
+            120,
+            38,
+            181,
+            270
+          ],
+          "scalpel": [
+            198,
+            67,
+            218,
+            196
+          ],
+          "lower_scissors": [
+            211,
+            268,
+            278,
+            430
+          ],
+          "left_thumb": [
+            230,
+            50,
+            261,
+            201
+          ],
+          "right_thumb": [
+            264,
+            46,
+            310,
+            196
+          ],
+          "bone": [
+            285,
+            233,
+            390,
+            435
+          ],
+          "left_ring": [
+            283,
+            79,
+            338,
+            216
+          ],
+          "diagonal_ring": [
+            334,
+            32,
+            394,
+            204
+          ],
+          "upper_scissors": [
+            367,
+            33,
+            421,
+            169
+          ],
+          "wire": [
+            437,
+            295,
+            476,
+            385
+          ],
+          "pliers": [
+            470,
+            255,
+            538,
+            425
+          ],
+          "middle_ring": [
+            397,
+            136,
+            470,
+            266
+          ],
+          "upper_middle": [
+            435,
+            59,
+            503,
+            181
+          ],
+          "upper_right_a": [
+            514,
+            64,
+            588,
+            187
+          ],
+          "upper_right_b": [
+            560,
+            34,
+            636,
+            167
+          ],
+          "right_ring": [
+            604,
+            77,
+            659,
+            228
+          ],
+          "lower_ring": [
+            501,
+            177,
+            574,
+            309
+          ],
+          "bent_ring": [
+            555,
+            246,
+            635,
+            418
+          ],
+          "tray": [
+            650,
+            171,
+            848,
+            474
+          ],
+          "small": [
+            662,
+            0,
+            758,
+            164
+          ]
+        },
+        "115": {
+          "upper_bowl": [
+            29,
+            231,
+            160,
+            356
+          ],
+          "lower_bowl": [
+            30,
+            346,
+            168,
+            477
+          ],
+          "sponge": [
+            120,
+            45,
+            181,
+            270
+          ],
+          "scalpel": [
+            198,
+            71,
+            217,
+            200
+          ],
+          "lower_scissors": [
+            213,
+            268,
+            279,
+            428
+          ],
+          "left_thumb": [
+            229,
+            56,
+            260,
+            204
+          ],
+          "right_thumb": [
+            262,
+            52,
+            308,
+            197
+          ],
+          "bone": [
+            285,
+            233,
+            387,
+            430
+          ],
+          "left_ring": [
+            281,
+            83,
+            336,
+            216
+          ],
+          "diagonal_ring": [
+            332,
+            36,
+            391,
+            204
+          ],
+          "upper_scissors": [
+            363,
+            37,
+            419,
+            169
+          ],
+          "wire": [
+            432,
+            291,
+            474,
+            381
+          ],
+          "pliers": [
+            466,
+            252,
+            535,
+            418
+          ],
+          "middle_ring": [
+            394,
+            137,
+            466,
+            264
+          ],
+          "upper_middle": [
+            430,
+            61,
+            497,
+            182
+          ],
+          "upper_right_a": [
+            507,
+            65,
+            581,
+            186
+          ],
+          "upper_right_b": [
+            552,
+            34,
+            627,
+            166
+          ],
+          "right_ring": [
+            596,
+            77,
+            653,
+            225
+          ],
+          "lower_ring": [
+            495,
+            173,
+            567,
+            305
+          ],
+          "bent_ring": [
+            551,
+            245,
+            628,
+            411
+          ],
+          "tray": [
+            644,
+            168,
+            840,
+            467
+          ],
+          "small": [
+            653,
+            0,
+            747,
+            161
+          ]
+        },
+        "233": {
+          "upper_bowl": [
+            16,
+            257,
+            150,
+            379
+          ],
+          "lower_bowl": [
+            13,
+            371,
+            159,
+            480
+          ],
+          "sponge": [
+            108,
+            62,
+            171,
+            294
+          ],
+          "scalpel": [
+            187,
+            93,
+            208,
+            222
+          ],
+          "lower_scissors": [
+            206,
+            290,
+            273,
+            453
+          ],
+          "left_thumb": [
+            217,
+            75,
+            249,
+            225
+          ],
+          "right_thumb": [
+            255,
+            71,
+            296,
+            217
+          ],
+          "bone": [
+            278,
+            251,
+            382,
+            455
+          ],
+          "left_ring": [
+            273,
+            100,
+            326,
+            234
+          ],
+          "diagonal_ring": [
+            325,
+            53,
+            381,
+            222
+          ],
+          "upper_scissors": [
+            355,
+            50,
+            409,
+            186
+          ],
+          "wire": [
+            427,
+            308,
+            468,
+            398
+          ],
+          "pliers": [
+            463,
+            265,
+            537,
+            436
+          ],
+          "middle_ring": [
+            388,
+            151,
+            462,
+            280
+          ],
+          "upper_middle": [
+            420,
+            73,
+            491,
+            197
+          ],
+          "upper_right_a": [
+            500,
+            79,
+            577,
+            203
+          ],
+          "upper_right_b": [
+            545,
+            48,
+            623,
+            177
+          ],
+          "right_ring": [
+            590,
+            90,
+            646,
+            235
+          ],
+          "lower_ring": [
+            491,
+            189,
+            566,
+            319
+          ],
+          "bent_ring": [
+            550,
+            258,
+            632,
+            428
+          ],
+          "tray": [
+            640,
+            175,
+            854,
+            480
+          ],
+          "small": [
+            646,
+            4,
+            745,
+            170
+          ]
+        }
+      }
+    }
+  }
+}

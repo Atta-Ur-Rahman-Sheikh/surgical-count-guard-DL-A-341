@@ -79,8 +79,8 @@ def analytics_html(review, index, fps, total, running):
     duration = f" / {timestamp(total+1,fps)}" if total else ""
     progress = ""
     if total:
-        ticks = "".join(f'<i class="{e["event"]}" style="left:{min(100,100*e["frame"]/total):.3f}%" '
-                        f'title="{timestamp(e["frame"],fps)} {e["event"]} {title(e["instrument"])}"></i>'
+        ticks = "".join(f'<i class="{e["event"]}" style="left:{min(100,100*e.get("first_seen",e["frame"])/total):.3f}%" '
+                        f'title="{timestamp(e.get("first_seen",e["frame"]),fps)} {e["event"]} {title(e["instrument"])}"></i>'
                         for e in review.history)
         progress = (f'<div class="cg-rail"><span style="width:{min(100,100*index/total):.2f}%"></span>'
                     f'{ticks}</div>')
@@ -88,8 +88,8 @@ def analytics_html(review, index, fps, total, running):
     last = ""
     if review.history:
         e = review.history[-1]
-        when = timestamp(e["frame"],fps) if total else f'Frame {e["frame"]}'
-        last = (f'<div class="cg-latest {e["event"]}"><b>{e["event"]}</b> '
+        when = timestamp(e.get("first_seen",e["frame"]),fps) if total else f'Frame {e.get("first_seen",e["frame"])}'
+        last = (f'<div class="cg-latest {e["event"]}"><b>{"Setup +" if "first_seen" in e else e["event"]}</b> '
                 f'{e["quantity"]} × {title(e["instrument"])} · {when}</div>')
     return (f'<section class="cg-analytics"><div class="cg-clock">'
             f'<span>{"Processing" if running else "Session totals"}</span>'
@@ -102,7 +102,7 @@ def recent_html(events, fps=None):
         return '<div class="cg-log">No estimated movements yet.</div>'
     lines = []
     for e in reversed(events[-5:]):
-        stamp = timestamp(e["frame"],fps) if fps else f'Frame {e["frame"]}'
-        lines.append(f'<div class="{e["event"]}"><span>{stamp}</span><b>{e["event"]}</b>'
+        stamp = timestamp(e.get("first_seen",e["frame"]),fps) if fps else f'Frame {e.get("first_seen",e["frame"])}'
+        lines.append(f'<div class="{e["event"]}"><span>{stamp}</span><b>{"Setup +" if "first_seen" in e else e["event"]}</b>'
                      f'<span>{e["quantity"]} × {title(e["instrument"])}</span></div>')
     return '<div class="cg-log">'+"".join(lines)+'</div>'

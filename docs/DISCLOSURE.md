@@ -23,3 +23,4 @@ Codex also prepared a separate experimental tracking and rendering workflow in g
 Codex subsequently integrated stabilized tracking into the Streamlit webcam and file paths and implemented the automatic class-count estimates, event logic, review interface, exports and tests. These methods go beyond boilerplate. Obtain instructor guidance and independently implement assessed methods where required.
 
 The V2 study used Codex for the ONNX evaluation, CPU pilot, training launcher, analysis scripts, figures, dashboard confidence check, testing and technical draft. The metrics come from recorded runs and supplied archives. The team must supply its own verified individual contributions.
+Codex visually reviewed original video frames, drafted provisional box and event references, implemented the video audit, gallery and corrections export, and updated the technical draft. The video references have not been independently verified by people.

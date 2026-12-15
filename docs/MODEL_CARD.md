@@ -15,10 +15,11 @@ The [training release](RELEASE-V2.md) combines 3,097 real images and 2,000 compo
 | White cloth, 151 images | 97.08% | 97.99% | 84.61% | 95.36% |
 | Tray, 348 images | 82.65% | 88.56% | 74.57% | 84.48% |
 
-These are fixed-threshold and AP results for the three supported families of scalpel, scissors and thumb forceps. They cannot establish performance on the other eight classes or on dense video. See the [report](Count-Guard-AI341.pdf) for the baseline and separate abstention study. CPU forward p95 was 131.87 ms on an i7-1165G7. The separate PyTorch file pipeline processed 4.61 to 5.49 frames per second in the repeat benchmark, including overlays and excluding browser rendering. No end-to-end frame rate is guaranteed.
+These are fixed-threshold and AP results for the three supported families of scalpel, scissors and thumb forceps. They cannot establish performance on the other eight classes or on dense video. See the [report](report-v2.pdf) for the baseline and separate abstention study. CPU forward p95 was 131.87 ms on an i7-1165G7. The separate PyTorch file pipeline processed 4.61 to 5.49 frames per second in the repeat benchmark, including overlays and excluding browser rendering. No end-to-end frame rate is guaranteed.
 
 ## Safe demonstration
 
 Keep the overhead view fixed. Start with a completely visible table. Check the baseline against a manual inventory. A dashed box can be stale. A conflict, extra, missing item or uncertain detection needs inspection. If the camera moves or the opening count is wrong, stop and restart after a manual recount. Never interpret a rejected proposal as an absent instrument.
 
 Central occlusion, overlap, glare and compression can destroy recall. Similar instruments can be swapped silently. A shifted field of view or a hand can cause false movement. Unrelated inputs sometimes receive confident instrument labels. Sampled family labels and synthetic masks are provisional. New sessions with independent double annotation, including empty tables and unfamiliar tools, are required for further validation. Do not record identifiable people or share private uploads and exports.
+In the [development video audit](VIDEO.md), the revised video pipeline matched the provisional family inventory on 891/949 locked frames and all three endings. It confirmed all four movements within three seconds. Two placements were inferred retrospectively at lock. The rules use these clips for development, so independent performance remains unknown. The detector weights and still-image results did not change.

@@ -151,3 +151,6 @@ body:not(.video-mode) .st-key-video{display:none}
 .cg-log div{grid-template-columns:auto 1fr}
 .cg-log div span:last-child{grid-column:1/-1}
 }
+
+.st-key-sources [role="radiogroup"],.st-key-sources :has(>button[role=radio]){display:grid!important;grid-template-columns:1fr 1.25fr 1.6fr 1fr!important;width:100%}
+@media(max-width:1100px){.st-key-sources [role="radiogroup"],.st-key-sources :has(>button[role=radio]){grid-template-columns:1fr 1fr!important;gap:4px}.st-key-sources button{border-radius:7px!important}}

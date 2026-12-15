@@ -50,7 +50,7 @@ def reset():
     recording = state.pop("recording", None)
     if recording:
         recording.discard()
-    for key in ("frame", "review", "problem", "ledger", "index", "tracks", "manual",
+    for key in ("frame", "review", "problem", "ledger", "index", "tracks", "manual", "corrections",
                 "finished", "incomplete", "frame_count", "export_problem", "seek_event", "source_fps"):
         state.pop(key, None)
 
@@ -104,11 +104,15 @@ with st.container(key="video"):
     with st.container(key="sourcebar"):
         tabs, picker = st.columns([1.55,1], gap="medium", vertical_alignment="center")
     with tabs.container(key="sources"):
-        source = st.segmented_control("Input", ["Upload", "Local webcam", "Confidence check"], on_change=reset,
+        source = st.segmented_control("Input", ["Upload", "Local webcam", "Confidence check", "Demos"], on_change=reset,
                           default="Upload", required=True, disabled=state.running, label_visibility="collapsed",
                           width="stretch")
     if source != "Upload":
         state.pop("opening", None)
+    if source == "Demos":
+        from guard.demo import gallery
+        gallery()
+        st.stop()
     if source == "Confidence check":
         from guard.inspect_image import inspector
         inspector()
@@ -185,7 +189,7 @@ with st.container(key="video"):
                                          format_func=lambda i: event_text(events[i-1],recording.fps)
                                          if i else "Beginning")
                 if selection:
-                    seek = max(0,int((events[selection-1]["frame"]-1)/recording.fps)-2)
+                    seek = max(0,int((events[selection-1].get("first_seen",events[selection-1]["frame"])-1)/recording.fps)-2)
             if inline:
                 st.video(str(recording.path),start_time=seek)
             else:
@@ -244,7 +248,7 @@ with st.container(key="video"):
             st.rerun()
         controls[1].button("Stop", on_click=stop, disabled=not state.running, width="stretch")
         if controls[2].button("Clear session", disabled=state.running, width="stretch"):
-            if state.get("index") or state.ledger or state.get("manual",{}).get("edited_rows"):
+            if state.get("index") or state.ledger or state.get("manual",{}).get("edited_rows") or state.get("corrections",{}).get("edited_rows"):
                 confirm_clear()
             else:
                 reset()
@@ -263,7 +267,7 @@ with st.container(key="video"):
     if weights and review and not state.running:
         with st.expander("Review individual tracks"):
             st.dataframe(pd.DataFrame([dict(ID=t["track"], instrument=t["inventory_label"],
-                                            prediction=t["label"], state=t["state"], score=t["confidence"])
+                                            prediction=t.get("original_label",t["label"]), refined=t["label"], state=t["state"], score=t["confidence"])
                                        for t in state.tracks]), hide_index=True, width="stretch")
         if review.initial:
             report = pd.DataFrame([dict(instrument=k, initial=review.initial[k], current=review.current[k],
@@ -275,6 +279,26 @@ with st.container(key="video"):
                                    for k in NAMES])
             st.download_button("Save estimated inventory", report.to_csv(index=False),
                                "inventory.csv", "text/csv")
+            st.subheader("Verify video counts")
+            st.caption(f"Baseline confirmed at frame {review.baseline_frame}. Verify inferred opening placements and each family, even when totals agree. Edits leave the original estimates and replay intact.")
+            with st.expander("Correct starting and ending counts"):
+                corrected = st.data_editor(
+                    report[["instrument","initial","current"]].rename(columns={"instrument":"Family","initial":"Start","current":"End"}),
+                    column_config={k:st.column_config.NumberColumn(k,min_value=0,step=1,required=True) for k in ("Start","End")},
+                    disabled=["Family"], hide_index=True, width="stretch", key="corrections")
+                delta = corrected.End - corrected.Start
+                if state.get("incomplete"):
+                    st.warning("Partial recording. End counts cover the processed portion only.")
+                if delta.ne(0).any():
+                    st.error(f"{int(-delta.clip(upper=0).sum())} missing · {int(delta.clip(lower=0).sum())} extra. Recount the affected families.")
+                    st.table(corrected.assign(Change=delta)[delta.ne(0)])
+                else:
+                    st.info("Edited counts agree by family. Confirm against the table.")
+                checked = report.assign(reviewed_start=corrected.Start,reviewed_end=corrected.End,
+                                        reviewed_change=delta,edited=(corrected.Start!=report.initial)|(corrected.End!=report.current))
+                if st.button("Confirm review", type="primary", width="stretch"):
+                    st.download_button("Download reviewed counts",checked.to_csv(index=False),
+                                       "reviewed-inventory.csv","text/csv",on_click="ignore")
 
     with st.expander("Manual count and observations", expanded=not weights):
         st.caption("Enter your own initial and current counts. Leave a cell blank if unsure. Enter 0 if the instrument is absent.")
@@ -299,7 +323,7 @@ with st.container(key="video"):
             a,b,c,d = st.columns([2,2,1.5,1.2], vertical_alignment="bottom")
             tool = a.selectbox("Instrument", NAMES, format_func=lambda name: name.replace("_", " ").capitalize())
             action = b.selectbox("Manual observation", ["Removed","Returned","Occluded","Unsure"])
-            number = c.number_input("Frame", min_value=0, step=1)
+            number = c.number_input("Frame", min_value=1, step=1)
             if d.form_submit_button("Record", width="stretch"):
                 state.ledger.append(dict(frame=number, instrument=tool, event=action, quantity=1, source="Manual"))
     events = list(state.ledger) + (review.history if review else [])
@@ -350,9 +374,10 @@ with st.container(key="video"):
             inventory_slot.markdown(inventory_html(r,state.tracks,state.running,state.get("source_fps")), unsafe_allow_html=True)
             alert_slot.markdown(alert_html(r,state.running,state.get("incomplete",False)), unsafe_allow_html=True)
             fps = state.get("source_fps")
-            analytics_slot.markdown(analytics_html(r,state.index,fps,state.frame_count,state.running),
+            analytics_slot.markdown(analytics_html(r,state.index,fps,state.get('frame_count',0),state.running),
                                     unsafe_allow_html=True)
             log_slot.markdown(recent_html(r.history,fps), unsafe_allow_html=True)
 
     advance()
+
 

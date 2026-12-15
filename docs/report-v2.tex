@@ -8,7 +8,7 @@
 \IEEEauthorblockA{Ghulam Ishaq Khan Institute of Engineering Sciences and Technology\\AI341 Deep Neural Networks \quad Fall 2026}}
 \maketitle
 \begin{abstract}
-An overhead camera can prompt a recount when a tray changes, but the disappearance of a box can equally signal occlusion. We evaluate two transfer-learned detectors, a rejection rule and a temporal inventory on separate sources of evidence. Across 21 training runs, increasing model capacity improved peak validation mAP by 2.42 points on average. Removing synthetic training scenes improved the nano model by 2.40 points on the same narrow validation task. On a tray-background test, YOLO11s improved macro F1 from 77.90 to 82.65 percent relative to YOLO11n while losing 1.97 percentage points of macro recall. Only three families have test support. Central occlusion reduced validation macro F1 from 88.30 to 8.32 percent. Temporal filtering increased exact count agreement in scripted streams, but the three real development clips lack independent event labels. The prototype therefore presents tentative changes for manual verification.
+An overhead camera can prompt a recount when a tray changes, but the disappearance of a box can equally signal occlusion. We evaluate two transfer-learned detectors, a rejection rule and a temporal inventory on separate sources of evidence. Across 21 training runs, increasing model capacity improved peak validation mAP by 2.42 points on average. Removing synthetic training scenes improved the nano model by 2.40 points on the same narrow validation task. On a tray-background test, YOLO11s improved macro F1 from 77.90 to 82.65 percent relative to YOLO11n while losing 1.97 percentage points of macro recall. Only three families have test support. Central occlusion reduced validation macro F1 from 88.30 to 8.32 percent. On three development clips, revised video processing raised total agreement from 84.51 to 93.89 percent against provisional visual annotations. These clips informed the revision and cannot establish generalization. The prototype therefore presents tentative changes for manual verification.
 \end{abstract}
 
 \section{The decision and its constraints}
@@ -198,7 +198,60 @@ Clip & Frames & p50 ms & p95 ms & Frames/s & Peak MB\\\midrule
 
 The recordings run at roughly 27--30 frames per second. This host processes files slower than playback speed. The numbers reflect local load and do not establish real-time webcam performance. The dashboard labels interrupted uploads as incomplete even if the last processed counts agree.
 
-Across 1,285 frames the number of display count changes fell from 905 to 31 and distinct IDs summed across clips fell from 514 to 69. Persistence can achieve stability even when the count is wrong. The first clip started at 22 and ended at 20 with two estimated ring-clamp deficits. It also showed a temporary thumb-forceps removal and return. The other clips stayed at 22 in the inventory. All three had class conflicts. There are no independently verified identities or movement times, so real discrepancy recall and ID accuracy remain unknown.
+Across 1,285 frames the number of display count changes fell from 905 to 31 and distinct IDs summed across clips fell from 514 to 69. Stability alone does not establish correctness.
+
+\subsection{Reference audit of the three recordings}
+An AI assistant visually reviewed the original frames without rendered predictions. It assigned persistent object identities and approximate boxes on ten selected frames, including partial occlusions and the first frame of clip 3. Four transitions define a piecewise constant reference inventory. The same table appears in training photos and these clips informed tracker development. This is a provisional development audit without independent human adjudication.
+
+We count a tool carried away until it clears the table and count a placement once the hand releases it. Moving an item across the cloth preserves its identity. The opening tool in hand in clip 2 is excluded until placed. The reference totals are $22\to20$, $20\to22$ and $22\to22$. Within each clip, we match boxes one-to-one at IoU $\geq0.50$ regardless of family. Global identity assignment maximizes matched observations across those sampled frames. The denominator includes held predictions and tracker startup.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Revised development audit. Frame agreement compares totals from lock onward. IDF1 is sampled and class agnostic.}
+\begin{tabular}{lrrrr}
+\toprule
+Clip & Totals & Boxes & IDF1 & End total\\
+\midrule
+1 &353/411&62/63&96.00\%&20/20\\
+2 &391/391&87/87&99.43\%&22/22\\
+3 &147/147&44/66&80.00\%&22/22\\
+\midrule
+Pooled &891/949&193/216&93.17\%&3 of 3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We reran YOLO11s V2 and ByteTrack on every original frame without changing the detector weights, ROI or annotations. In a dense upright layout with a bowl and one kidney tray, we use tray-relative length, aspect ratio and shaft contrast as family hints. A vote needs five or more observations and at least 67\% support. The dimensions were informed by training photos 00 and 04. The clips themselves informed thresholds, including handling of ambiguous ring tools. This is a setup-specific heuristic. Different tray sizes, orientations or lighting can invalidate it.
+
+During setup, camera translation is estimated from anchor tracks. A late track over previously bare cloth can be recorded as an opening placement, confirmed at lock. Earlier tools hidden by clothing can still be confused with arrivals. A recovered identity keeps its family across short gaps. Partial overlap with a lost track or a tentative replacement can extend deficit confirmation from 0.8 to at most 1.8 seconds after the hold window.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Paired development results on the same clips. Event matching uses confirmation times within three seconds.}
+\begin{tabular}{lrr}
+\toprule
+Measure & Original & Revised\\
+\midrule
+Correct totals, locked frames &802/949&891/949\\
+All family counts correct &0/949&891/949\\
+Mean absolute total error &0.155&0.061\\
+Correct family given box match &163/193&193/193\\
+Exact final inventories &0/3&3/3\\
+Matched changes / reported &2/4&4/4\\
+Matched changes / annotated &2/4&4/4\\
+False movement alerts &2&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In both runs, 193 of 194 displayed boxes matched 216 reference instances with 23 misses. The pooled identity score is $2(191)/(216+194)=93.17\%$. Sparse samples can miss switches. Tracker startup accounts for 22 misses in clip 3. Correct family labels among matched boxes do not imply perfect detection.
+\plot{video-counts.png}{Locked estimates compared with visual review. The placement markers in clip 2 refer to the opening interval, before a locked estimate exists.}
+
+Clip 1 no longer reported a false forceps removal and return during repositioning. The two ring-clamp removal delays fell from 2.97 and 0.60 seconds to 1.33 and 0.60 seconds. The remaining 58 incorrect locked frames reflect confirmation delay. In clip 2, the opening estimate changed from 22 to 20. Both positive changes were confirmed at frame 136, with delays of 2.83 and 0.00 seconds. These indicate placements, without proving a specific tool returned. Clip 3 produced no change. Both changed clips and the one steady clip were identified correctly.
+
+Each annotated change can match one confirmation of the same family and direction at or after onset. At one, two and three seconds, respectively, the revised run matched two, three and four of four events. Reference timing is approximate. Results are descriptive, with no independent validation of the revised decision rules.
+
+The dashboard provides synchronized comparison replays and a correction sheet preserving both model estimates and reviewed counts. In the original pipeline, two additional silent excerpts from an educational video~\cite{cim} demonstrate transfer to a green background and a hand-held close-up. The static layout changed from 36 to 40 estimated items. This drift illustrates failure under domain shift. Neither excerpt enters the scored set.
 
 An operator should inspect the starting count, compare every family at the end and review flagged intervals before exporting inventory and event CSV files. Photo count independently proposes quantities from YOLO11s V2 at raw score 0.25. Reviewers can hide boxes, correct entries and confirm the tally. The CSV keeps estimates and edits separate. Uploaded recordings export a silent annotated replay with event times, class deficits and review flags. Seek to two seconds before a change to inspect the evidence. The video benchmark predates replay encoding and excludes that cost. The still-image confidence check displays raw scores, calibrated candidates and abstentions. Neither an empty result nor a matching count authorizes a clinical decision.
 
@@ -231,5 +284,7 @@ The repository includes a frozen protocol and predictions, training logs, all 63
 \bibitem{rsi} s Workspace, Surgical Instruments RSI, Roboflow Universe, version 6. CC BY 4.0. Cropped, filtered and remapped.
 \bibitem{siti} Surgical Instrument Tracker and Identifier SITI, Identify Surgical Instruments, Roboflow Universe, version 1. CC BY 4.0. Five reannotated scenes.
 \bibitem{yolo} Ultralytics, YOLO11, COCO pretrained nano and small detector assets, release v8.3.0, AGPL-3.0. \url{https://github.com/ultralytics/assets/releases/tag/v8.3.0}
+\bibitem{cim} oxcell Lacuna, CIM Basic Surgical Instruments, CC BY 3.0, Wikimedia Commons. Silent excerpts at 7--18 and 83--92 seconds, resampled with tracking overlays. \url{https://commons.wikimedia.org/wiki/File:CIM_Basic_Surgical_Instruments.webm}
 \end{thebibliography}
 \end{document}
+

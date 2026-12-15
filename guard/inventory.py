@@ -34,7 +34,9 @@ class Accountability:
         self.current = {}
         self.baseline_frame = 0
         self.labels = {}
+        self.last_seen = {}
         self.pending = {}
+        self.defer_until = {}
         self.window = deque(maxlen=max(3, round(.7*fps)))
         self.delay = max(3, round(.8*fps))
 
@@ -59,12 +61,18 @@ class Accountability:
         active = {t['track'] for t in tracks}
         held = sum(t['state']=='held' for t in tracks)
         weak = sum(t['state']=='weak' for t in tracks)
-        self.labels = {k:v for k,v in self.labels.items() if k in active}
+        self.last_seen.update(dict.fromkeys(active,frame_index))
+        for i in list(self.last_seen):
+            if frame_index-self.last_seen[i] > self.fps*8:
+                self.last_seen.pop(i)
+                self.labels.pop(i,None)
         counts, uncertain = Counter(), Counter()
         conflicts = 0
         for t in tracks:
             # A changing class on the same ID isn't evidence of a physical movement.
-            label = self.labels.setdefault(t['track'], t['label']) if self.initial else t['label']
+            label = self.labels.get(t['track'],t['label'])
+            if self.initial and not t.get('settling'):
+                self.labels[t['track']] = label
             t['inventory_label'] = label
             conflict = label != t['label']
             conflicts += conflict
@@ -83,24 +91,42 @@ class Accountability:
                 self.current = self.initial.copy()
                 self.baseline_frame = frame_index
                 self.labels = {t['track']:t['label'] for t in tracks}
+                for t in sorted(tracks,key=lambda t:t.get("arrival_frame",0)):
+                    if t.get("arrival_frame"):
+                        name = t["inventory_label"]
+                        self.initial[name] -= 1
+                        self.event(frame_index,name,"Extra",1)
+                        self.history[-1].update(source="Opening placement estimate",
+                                                first_seen=t["arrival_frame"])
             else:
                 warning = "Learning the initial count. Keep the entire table visible and still."
         elif not seen and sum(self.current.values()) >= 3:
             self.pending.clear()
+            self.defer_until.clear()
             warning = "Table visibility lost. Counts frozen until observations resume."
         else:
+            possible = {self.labels.get(i) for t in tracks for i in t.get("partial_ids",())}
+            possible.update(k for t in tracks for k in t.get("tentative",()))
             for name in NAMES:
                 value = counts[name]
                 if value==self.current[name]:
                     self.pending.pop(name, None)
+                    self.defer_until.pop(name,None)
                     continue
                 target, start = self.pending.get(name, (value, frame_index))
                 if target!=value:
                     start = frame_index
+                    self.defer_until.pop(name,None)
                 self.pending[name] = value, start
+                if value < self.current[name] and name in possible:
+                    self.defer_until[name] = min(start+round(1.8*self.fps),
+                                                  frame_index+round(.35*self.fps))
+                if frame_index < self.defer_until.get(name,0):
+                    continue
                 if frame_index-start+1 < self.delay or uncertain[name]:
                     continue
                 self.change(frame_index,name,value)
+                self.defer_until.pop(name,None)
                 self.pending.pop(name)
         if self.initial and not tracks and not warning:
             warning = "No active tracks. Check the camera and table manually."
