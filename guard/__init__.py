@@ -1,0 +1,1 @@
+"""Count Guard integration scaffolding."""

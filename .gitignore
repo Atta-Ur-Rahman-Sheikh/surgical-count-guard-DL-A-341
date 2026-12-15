@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.log
+my dataset/
+data/
+runs/
+artifacts/
+*.pt
+*.onnx
+.streamlit/secrets.toml
+.ultralytics/
+*.cache
+.ipynb_checkpoints/
+tmp/

@@ -1,0 +1,38 @@
+{
+  "seeds": [
+    17,
+    42,
+    73
+  ],
+  "base": {
+    "weights": "yolo11n.pt",
+    "imgsz": 512,
+    "epochs": 30,
+    "batch": 4,
+    "optimizer": "AdamW",
+    "lr0": 0.001,
+    "weight_decay": 0.0005,
+    "mosaic": 0.5,
+    "close_mosaic": 5,
+    "cls": 0.5,
+    "workers": 2,
+    "deterministic": true,
+    "amp": true,
+    "patience": 0
+  },
+  "variants": {
+    "baseline": {},
+    "architecture": {
+      "weights": "yolo11s.pt"
+    },
+    "resolution": {
+      "imgsz": 640
+    },
+    "augmentation": {
+      "mosaic": 0
+    },
+    "loss_weight": {
+      "cls": 1
+    }
+  }
+}

@@ -1,0 +1,48 @@
+<div id="cg">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+<symbol id="warn" viewBox="0 0 24 24"><path d="m12 2 11 19H1zM12 8v6m0 2v2"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M2 5h3m4 0h13M2 12h3m4 0h13M2 19h3m4 0h13"/></symbol>
+</defs></svg>
+<header><button class="brand" data-page="count"><svg viewBox="0 0 36 36" aria-hidden="true"><path stroke="none" fill="currentColor" d="M13 1h10v11h12v11H23v12H13V23H1V12h12z"/><path d="M0 18h13l3-6 4 12 3-6h13" stroke="#53230d" stroke-width="1.7"/></svg>Count Guard</button>
+<nav aria-label="Workspace">
+<button data-page="count" aria-current="page"><svg><use href="#camera"/></svg>Photo count</button>
+<button data-page="video"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-4v12l-6-4z"/></svg>Video monitor</button>
+</nav>
+<span class="mode"><i></i>Simulation</span></header>
+<main id="count">
+<section class="hero">
+<div class="intro"><div class="kicker"><span></span> Manual review</div>
+<h1>Instrument count</h1>
+<p>Add photos from before and after the procedure. Enter the quantities by hand to check for differences.</p>
+<button class="primary" id="begin"><span>Add before photo</span><svg><use href="#arrow"/></svg></button></div>
+<div class="art" aria-hidden="true"><svg class="guides" viewBox="0 0 660 380">
+<g stroke="currentColor" stroke-width=".75" opacity=".64" fill="none">
+<path stroke-dasharray="2 5" d="M14 180H658M365 9V358M26 290 637 91"/>
+<circle cx="365" cy="180" r="146" stroke-dasharray="2 4"/><circle cx="365" cy="180" r="112"/><circle cx="365" cy="180" r="39"/>
+<path d="M365 23v21m0 272v21M208 180h21m272 0h21M66 72h16m-8-8v16M602 268h16m-8-8v16M96 322h14m-7-7v14M560 50h14m-7-7v14"/>
+<path d="M420 225l44 44h93"/><circle cx="420" cy="225" r="3" fill="currentColor"/></g>
+<circle cx="365" cy="180" r="150" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="1 8.42" opacity=".45"/></svg>
+<div class="metal"></div></div>
+</section>
+<section id="workspace" aria-label="Review photos and counts">
+<div class="section-head"><div class="steps" aria-label="Photo progress"><span id="s-before">Before</span><i></i><span id="s-after">After</span><i></i><span id="s-tally">Tally</span></div><button id="clear" disabled><svg><use href="#reset"/></svg>Reset count</button></div>
+<div class="desk">
+<div id="before" class="frame"></div><div id="after" class="frame"></div>
+<section class="tally"><div class="top"><h3><svg><use href="#list"/></svg> Tally</h3><span id="progress"></span></div>
+<div class="meter"><div></div></div>
+<div class="labels"><span>Instrument</span><span>Before</span><span>After</span></div><div class="rows"></div>
+<div class="tools"><button id="zeros" disabled>Fill blanks with 0</button><button id="next">Next blank <svg><use href="#arrow"/></svg></button></div></section>
+<div id="verdict"><div class="message" role="status">Add the before photo to begin.</div><button id="check" class="primary">Compare counts<svg><use href="#arrow"/></svg></button></div>
+</div>
+<div class="foot">Simulation only. Always verify the final count independently.</div>
+</section></main>
+<main id="video" hidden><h2>Video monitor</h2><p>Choose a recording or webcam, then press Start. Stop to review discrepancies and export the session.</p></main>
+<dialog id="viewer"><div class="top"><h3></h3><button id="close">Close ×</button></div><div class="view"></div></dialog>
+<dialog id="confirm"><h3>Reset this count?</h3><p>Both photos and all manual entries will be cleared.</p><div class="actions"><button id="cancel">Keep working</button><button id="discard" class="primary">Reset count</button></div></dialog>
+<details><summary>About this simulation</summary><p>Photos stay in this browser. Refreshing clears the session. Photo counts are manual. Video estimates use YOLO11 and stabilized ByteTrack IDs. A return means the estimated class count recovered. The system cannot verify the identity of a physical instrument. Scores are uncalibrated. Verify all counts by hand. Never use this prototype for clinical decisions.</p></details>
+</div>
