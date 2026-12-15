@@ -2,6 +2,10 @@
 
 An overhead instrument counting and tracking prototype for AI341 classroom simulations. Human verification is required. No clinical use.
 
+[Public demo](https://surgical-count-guard.streamlit.app/) | [Submission checklist](docs/SUBMISSION.md)
+
+Use the hosted app for uploads and recorded examples. Run locally for webcam capture.
+
 [IEEE report](docs/report-v2.pdf) | [Model card](docs/MODEL_CARD.md) | [Demo and viva](docs/VIVA.md) | [V2 data](docs/RELEASE-V2.md) | [Contribution log](docs/DISCLOSURE.md)
 
 ## Workspace map
