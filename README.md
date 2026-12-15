@@ -1,6 +1,6 @@
 <img align="right" src="frontend/scissors.svg" width="29%" alt="Count Guard surgical scissors" />
 
-# Surigical Count Guard
+# Surgical Count Guard
 
 **Uncertainty-aware surgical instrument detection, tracking and inventory review**
 
