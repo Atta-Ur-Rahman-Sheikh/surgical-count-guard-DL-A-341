@@ -1,0 +1,30 @@
+{
+  "models": {
+    "yolo11n": "113191efaa4e1b8da99f2a12e7f88a2af902cc044d543a2e6ce7bba4cc85a9f4",
+    "yolo11s": "70c6cf16f61d2a8cf0e07e096397a33b59901d742d91421ea8f4f332da0c6456"
+  },
+  "selection": "yolo11s",
+  "baseline": "yolo11n",
+  "reason": "Highest validation AP across IoU thresholds",
+  "imgsz": 512,
+  "nms": 0.48,
+  "agnostic": true,
+  "confidence": 0.25,
+  "minimum": 0.1,
+  "calibration": {
+    "slope": 2.1280985437322553,
+    "intercept": -0.8836252177133831
+  },
+  "accept": 0.8,
+  "seed": 17,
+  "manifests": {
+    "id_test": "d755d4c6d77979e5f08842e3206f15605bbe4dab5b832bf3ac020a651fd7678c",
+    "shift": "6d6b984a859e85512c8474e1a008e85349c93ced106870f9ec31fc752bfa6ea7"
+  },
+  "code": {
+    "predictions": "76e3229eea1a7c0758fe09bd003bb4bf6ffa53e9a7e00dfdd4fa979978c1a0a8",
+    "scoring": "c99b1fac841b32807b7405e3605adae2a88fea2034f61b4b66ff1b246579186f",
+    "ort_study": "1718983dd1dc48d5f5ec62cc44bcf4beffdae283807eed46f84767f3321a1720",
+    "final_eval": "4773a0514de2c4078fbdb87cd823097d209233804cdab9c055a57f236b298e25"
+  }
+}
