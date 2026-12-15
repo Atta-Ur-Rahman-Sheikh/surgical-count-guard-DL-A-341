@@ -41,11 +41,13 @@ class ProjectTests(unittest.TestCase):
         for action in ("stop", "early_eof", "normal_eof"):
             with self.subTest(action=action), patch("guard.session.Video") as video, patch("cv2.VideoCapture") as capture:
                 capture.return_value.read.return_value = (True, np.zeros((100,100,3), np.uint8))
+                capture.return_value.get.return_value = 1
                 app = AppTest.from_file(str(Path("app.py").resolve()), default_timeout=60).run()
                 if not any(s.label == "Detector" for s in app.selectbox):
                     self.skipTest("Requires an installed detector")
                 source = video.return_value
                 source.webcam = False
+                source.fps = 30.
                 source.index = 1
                 source.frame_count = 1 if action == "normal_eof" else 10
                 counts = dict.fromkeys(NAMES, 1)
@@ -61,4 +63,8 @@ class ProjectTests(unittest.TestCase):
                 expected = "Final estimates match" if action == "normal_eof" else "Incomplete review"
                 self.assertTrue(any(expected in m.value for m in app.markdown))
                 self.assertEqual(bool(app.error), action == "early_eof")
+                self.assertNotIn("export_problem", app.session_state)
+                self.assertTrue(app.session_state["recording"].path.is_file())
+                label = "Download annotated MP4" if action == "normal_eof" else "Download partial MP4"
+                self.assertIn(label, [b.label for b in app.get("download_button")])
                 source.close.assert_called_once()

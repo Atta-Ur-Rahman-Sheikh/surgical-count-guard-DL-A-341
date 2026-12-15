@@ -4,11 +4,11 @@
 \newcommand{\plot}[2]{\begin{figure}[!ht]\centering\includegraphics[width=\linewidth]{#1}\caption{#2}\end{figure}}
 \begin{document}
 \title{Count Guard: Uncertainty-Aware Instrument Accounting on a Simulated Surgical Table}
-\author{\IEEEauthorblockN{AI341 Deep Neural Networks \quad Fall 2026}
-\IEEEauthorblockA{Ghulam Ishaq Khan Institute of Engineering Sciences and Technology\\Technical study draft \quad 15 December 2026}}
+\author{\IEEEauthorblockN{Atta Ur Rahman (2024122) \qquad Maimoona Saboor (2024270) \qquad Labiba Ahmed (2024260)}
+\IEEEauthorblockA{Ghulam Ishaq Khan Institute of Engineering Sciences and Technology\\AI341 Deep Neural Networks \quad Fall 2026}}
 \maketitle
 \begin{abstract}
-An overhead camera can prompt a recount when a tray changes, but the disappearance of a box can equally signal occlusion. We evaluate two transfer-learned detectors, a rejection rule and a temporal inventory on separate sources of evidence. On a tray-background test, YOLO11s improved macro F1 from 77.90 to 82.65 percent relative to YOLO11n while losing 1.97 percentage points of macro recall. Only three families have test support. Central occlusion reduced validation macro F1 from 88.30 to 8.32 percent. Temporal filtering increased exact count agreement in scripted streams, but the three real development clips lack independent event labels. The prototype therefore presents tentative changes for manual verification.
+An overhead camera can prompt a recount when a tray changes, but the disappearance of a box can equally signal occlusion. We evaluate two transfer-learned detectors, a rejection rule and a temporal inventory on separate sources of evidence. Across 21 training runs, increasing model capacity improved peak validation mAP by 2.42 points on average. Removing synthetic training scenes improved the nano model by 2.40 points on the same narrow validation task. On a tray-background test, YOLO11s improved macro F1 from 77.90 to 82.65 percent relative to YOLO11n while losing 1.97 percentage points of macro recall. Only three families have test support. Central occlusion reduced validation macro F1 from 88.30 to 8.32 percent. Temporal filtering increased exact count agreement in scripted streams, but the three real development clips lack independent event labels. The prototype therefore presents tentative changes for manual verification.
 \end{abstract}
 
 \section{The decision and its constraints}
@@ -34,7 +34,7 @@ A missed object can hide a deficit. No expert-defined high-cost subset was suppl
 \section{Data and independence}
 The training manifest combines 1,433 UR5 images~\cite{ur}, 19 team photos, 625 overhead Multiview images~\cite{multi}, 1,015 RSI images~\cite{rsi}, five reannotated SITI frames~\cite{siti} and 2,000 synthetic scenes. Only training subsets contributed new images. UR5 polygons were enclosed in rectangles. Broad family mappings combine some distinct tools, for example needle holders and clamps. The preparation corrected 44 RSI tray IDs and excluded incomplete or repetitive candidates. The five SITI scenes have provisional full-tool boxes. An independent annotator should check omissions, class identity and boundaries before further use.
 
-The generator composites 21 training cutouts with changes in placement, shadows, overlap, illumination and blur. Boxes enclose transformed objects before occlusion. The 5,097 images contain 20,587 boxes. Synthetic scenes contribute 74.2\% of boxes. Ring clamps have 3,824 examples versus 1,272 wire retractors. These numbers overstate appearance diversity because many instances share source pixels. The real-only control is essential before attributing gains to synthesis.
+The generator composites 21 training cutouts with changes in placement, shadows, overlap, illumination and blur. Boxes enclose transformed objects before occlusion. The 5,097 images contain 20,587 boxes. Synthetic scenes contribute 74.2\% of boxes. Ring clamps have 3,824 examples versus 1,272 wire retractors. These numbers overstate appearance diversity because many instances share source pixels. The real-only control removes all composite scenes while retaining the original photographs.
 \plot{distribution.png}{Training boxes by family before and after expansion. The evaluation sets cover only three of the eleven rows.}
 
 The partitions hold out UR5 series by setting. Blue cloth supplies validation (177 images, 178 objects), white cloth the in-distribution (ID) proxy (151, 151) and trays the shifted proxy (348, 349). These labels describe relative visual similarity. Even white cloth is a held-out setup. Only scalpel family, scissors and thumb forceps occur in evaluation. The shift includes a change in class mix, with 240 scissors among 349 objects. None of these partitions represents dense real tables.
@@ -44,7 +44,7 @@ Grouping, decoded-image checks and a 64-bit perceptual hash screen excluded cros
 \section{Detector design and locked evaluation}
 The models start from Ultralytics COCO weights~\cite{yolo}. A compact one-stage detector limits computation and produces boxes for downstream association. Nano has 2,607,313 parameters and small has 9,432,049. Both full seed-17 jobs used 30 epochs, 512-pixel input, batches of four, AdamW with initial rate 0.001 and weight decay 0.0005. Mosaic probability was 0.5 with the last five epochs free of mosaic to restore ordinary context. Weight decay limits drift during fine-tuning. The default spatial losses penalize poor box overlap and inaccurate boundary distributions. Soft-target binary cross entropy (BCE) trains class scores. Its gain was 0.5. Raising this coefficient changes the balance with localization. Focal modulation instead reduces the influence of easy decisions.
 
-Both native validation logs peaked in mAP at epoch 29 (0.8289 and 0.8629). For deployment comparisons we recomputed metrics under a common ONNX protocol. We selected small FP32 by validation mAP (0.8398 versus 0.7903), fixed preprocessing, thresholds, model digests, code and manifest hashes, then evaluated both models together. No subsequent pilot selected a new model on the shifted set.
+Both native validation logs peaked in mAP at epoch 29 (0.8289 and 0.8629). For deployment comparisons we recomputed metrics under a common ONNX protocol. We selected small FP32 by validation mAP (0.8398 versus 0.7903), fixed preprocessing, thresholds, model digests, code and manifest hashes, then evaluated both models together. The subsequent ablations use validation only. The locked comparison remains specific to seed 17.
 
 Input uses square letterboxing, RGB conversion and scaling to $[0,1]$. The highest class per proposal enters class-agnostic suppression at IoU 0.48. This can suppress adjacent tools of different classes. Proposals start at 0.001 for AP. At each IoU from 0.50 to 0.95 in steps of 0.05, predictions in score order claim the best remaining same-class match. We average class AP over these thresholds. Other detection metrics use score 0.25 and IoU 0.50. Micro precision includes false predictions of unsupported classes. Macro scores average only classes with ground truth. Exact counts require an identical family histogram without requiring correct localization. MAE measures absolute error in total quantity.
 \begin{table}[!ht]
@@ -66,6 +66,31 @@ Count MAE &0.020&0.033&0.313&0.112\\
 On the tray proxy small nearly halves false positives (117 to 59) but misses two additional objects. It finds 48 of 59 scalpels, 236 of 240 scissors and 43 of 50 thumb forceps. Thumb forceps alone account for 36 false positives. Scissors dominate micro recall, masking the shortfall in the other families. On ID, nano has lower total-count error despite less frequent histogram agreement. Family substitutions can cancel in a scalar total. Further model selection needs new independent data.
 
 \section{Paired ablations}
+\subsection{Full fine-tuning on Kaggle}
+We verified 21 archives against the training release hash, initial weight hashes, requested settings and saved training arguments. Each log contains 30 epochs. The runs used Tesla T4 GPUs, PyTorch 2.11.0 and Ultralytics 8.4.239, with 14.64 hours of cumulative logged training time. Each of the seven settings uses seeds 17, 42 and 73. The reference is nano trained on the mixed set. Its random horizontal flips, color shifts, scaling and translation vary viewpoint and lighting. Mosaic combines contexts but can shrink fine instrument boundaries. Turning it off isolates this transform. We held box and distribution focal loss gains at 7.5 and 1.5.
+
+\begin{table}[!ht]\centering\small
+\caption{Peak native validation mAP50--95 (\%) by seed. SD is the sample standard deviation. Change is the mean within-seed difference from the mixed nano baseline in percentage points.}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lrrrrr}\toprule
+Setting & 17 & 42 & 73 & Mean $\pm$ SD & Change\\\midrule
+\input{../artifacts/study/training-rows.tex}
+\end{tabular}
+\end{table}
+\begin{figure*}[!t]\centering
+\includegraphics[width=.93\textwidth]{training.png}
+\caption{Full training on the same validation images. Left, lines show means and bands span one sample SD across three seeds at each epoch. Right, each point compares a variant with the baseline using the same seed. The three values describe run variability on this split, with no estimate of uncertainty across new capture sessions.}
+\end{figure*}
+
+\textbf{Capacity and resolution.} Small won on all three seeds, by 3.40, 1.29 and 2.58 points. Its larger pretrained backbone can preserve fine shapes but adds CPU cost. At 640 pixels, nano produced the single highest score, 88.11\%, yet lost 2.85 points to the baseline at seed 42. The paired improvement was only $1.01\pm4.04$ points. A choice based on seed 17 alone would overstate the evidence for increasing resolution.
+
+\textbf{Augmentation and loss.} Without mosaic, nano won on just one seed. The paired change was $-0.57\pm2.02$ points. Doubling the classification gain from 0.5 to 1.0 gave $+0.71\pm1.02$ points. Both effects varied in sign. Focal weighting reduced peak mAP on every seed ($-2.70\pm1.53$ points). Down-weighting easy proposals may discard useful gradients when the images contain repeated, simple views. This explanation needs a gradient study. Direct comparisons of classification loss magnitude across different objectives are misleading.
+
+\textbf{Training composition.} Removing 2,000 composites improved nano on every seed ($+2.40\pm1.52$ points). Real-only nano and mixed small differed by only 0.027 points in their means. That contrast changes two factors and cannot estimate an architecture effect. Real-only training averaged 27.1 minutes versus 43.0 for mixed nano. At fixed epochs the two sets yield different numbers of updates. Composite density, repeated cutouts and the sparse three-family validation domain could all contribute. A matched-update study on independent crowded tables is needed before dropping synthesis.
+
+\textbf{Selection sensitivity.} A run's peak is optimistic because it selects among 30 epochs. Using epoch 30 instead, mixed nano scored 80.71\%, mixed small 84.33\% and real-only nano 85.22\%. The two leading means switch order. The no-mosaic change also reverses sign. We retain the original small checkpoint for the demo because its calibration, export and holdout evidence apply to that exact model. No alternative received a second look at the test images.
+
+\subsection{Earlier CPU pilot}
 To test sensitivity within a CPU budget, the two seed-17 checkpoints were adapted for two epochs with layers 0--21 frozen. A fixed sample (seed 341) contains 24 composites and 12 images each from team, RSI, Multiview and UR5 training groups. The reference uses nano at 320 pixels, batch four, AdamW at 0.0003, no warmup, mosaic probability 0.5 throughout, BCE gain 0.5 and weight decay 0.0005. Each alternative changes a single configuration field. The focal variant multiplies unreduced BCE by $(1-p_t)^2$ with $p_t=yp+(1-y)(1-p)$ for target $y$ and sigmoid output $p$. The spatial losses stay fixed.
 \begin{table}[!ht]
 \centering\small
@@ -77,7 +102,7 @@ Variant & Runs & Mean $\pm$ SD & Change\\\midrule
 \end{table}
 \input{pilot-reading.tex}
 
-The architecture comparison changes the checkpoint along with capacity. Resolution changes the number of pixels available for thin boundaries. Removing mosaic tests the cost of artificial spatial context. The two loss interventions separate weighting from hard-example emphasis. Seeds vary adaptation order and transformations, while the starting features and validation-selected weights are shared. Small differences can reflect stochastic variation. This pilot cannot establish the effect of independent full training. Of 21 planned full jobs, only the two original jobs have verified archives. The remaining notebook uses 512 versus 640 pixels and includes a real-only control. Its results must remain separate.
+The pilot shared starting features across seeds. Its resolution comparison used 320 versus 416 pixels, whereas full training used 512 versus 640. Short adaptation overestimated both capacity and resolution gains and obscured the focal loss penalty. We keep the two budgets separate.
 
 \section{Optimization under a CPU budget}
 The first strategy changes model scale. The second converts convolution operators to static INT8 quantize/dequantize graphs using 48 training images sampled with seed 341, min--max ranges, signed per-channel weights and unsigned activations. Other operations may remain in floating point. Graph checks verify quantization nodes and integer initializers. The calibration of activation ranges is separate from probability calibration.
@@ -175,10 +200,10 @@ The recordings run at roughly 27--30 frames per second. This host processes file
 
 Across 1,285 frames the number of display count changes fell from 905 to 31 and distinct IDs summed across clips fell from 514 to 69. Persistence can achieve stability even when the count is wrong. The first clip started at 22 and ended at 20 with two estimated ring-clamp deficits. It also showed a temporary thumb-forceps removal and return. The other clips stayed at 22 in the inventory. All three had class conflicts. There are no independently verified identities or movement times, so real discrepancy recall and ID accuracy remain unknown.
 
-An operator should inspect the starting count, compare every family at the end and review flagged intervals before exporting inventory and event CSV files. Manual photo comparison is independent. The still-image confidence check displays raw scores, calibrated candidates and abstentions. Neither an empty result nor a matching count authorizes a clinical decision.
+An operator should inspect the starting count, compare every family at the end and review flagged intervals before exporting inventory and event CSV files. Photo count independently proposes quantities from YOLO11s V2 at raw score 0.25. Reviewers can hide boxes, correct entries and confirm the tally. The CSV keeps estimates and edits separate. Uploaded recordings export a silent annotated replay with event times, class deficits and review flags. Seek to two seconds before a change to inspect the evidence. The video benchmark predates replay encoding and excludes that cost. The still-image confidence check displays raw scores, calibrated candidates and abstentions. Neither an empty result nor a matching count authorizes a clinical decision.
 
 \section{Conclusion}
-The strongest localization model improved tray count agreement and missed both the recall and CPU tail-latency targets. The most important next experiment is a blinded sequence study across all families, including stationary objects under hands, actual exits, returns and substitutions. Use separate capture sessions and independent reviewers for event times. Lock the model and thresholds before opening that new test.
+The locked small model improved tray count agreement and missed both the recall and CPU tail-latency targets. The most important next experiment is a blinded sequence study across all families, including stationary objects under hands, actual exits, returns and substitutions. Use separate capture sessions and independent reviewers for event times. Lock the model and thresholds before opening that new test.
 
 \appendices
 \section{Model card}
@@ -188,8 +213,17 @@ The strongest localization model improved tray count agreement and missed both t
 
 \textbf{Privacy and accountability.} Keep recordings, team photos and derived archives private. Use authorized data only, exclude identifiable people and restrict access to exports. Record and review disagreements. Stop automated counting on a moved camera, a blocked view or a suspected incorrect baseline. Restart with a verified view and perform a manual count.
 
+\textbf{Training and operating point.} Of 5,097 training images, 2,000 were composites. The shift proxy yielded 82.65\% macro F1 and 88.56\% macro recall. Small FP32 improved validation localization at the cost of a 131.87 ms CPU p95. In the confidence view, only scalpel, scissors and thumb forceps receive calibrated decisions. Inspect rejected boxes and look for missed items. Scores in live tracking remain raw.
+
 \section{Reproducibility and contributions}
-The repository includes a frozen protocol and predictions, training logs, a seed-wise pilot summary, notebooks 07--09 and the software environment. The source register records mappings, licenses and modifications. The UR5 source declares CC BY 4.0 while its mirror lists Apache 2.0. Preserve both notices and verify permissions before sharing. Individual names and personally verified contributions remain for the team to record. The assistance log accompanies this draft.
+The repository includes a frozen protocol and predictions, training logs, all 630 epoch records, a separate pilot summary, notebooks 07--09 and the software environment. The source register records mappings, licenses and modifications. The UR5 source declares CC BY 4.0 while its mirror lists Apache 2.0. Preserve both notices and verify permissions before sharing. The assistance log records tooling used for development, analysis and writing.
+
+\textbf{Contribution placeholders, awaiting team confirmation.} The following are examples to replace with verified work before submission.
+
+\par Atta Ur Rahman (2024122): [example: training runs and dashboard integration].
+\par Maimoona Saboor (2024270): [example: label review and data quality checks].
+\par Labiba Ahmed (2024260): [example: robustness analysis and demo testing].
+
 
 \begin{thebibliography}{6}
 \bibitem{ur} robotia, UR5 Scrub Nurse, version 9, 2024. Roboflow Universe, project \texttt{robotia/ur5\_scrub\_nurse}. Derived boxes and new partitions.

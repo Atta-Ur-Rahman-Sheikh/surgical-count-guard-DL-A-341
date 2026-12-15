@@ -1,4 +1,4 @@
-"""Static, local presentation assets. Photos stay inside the browser."""
+"""Dashboard assets and transient photo requests."""
 import base64
 from functools import lru_cache
 from pathlib import Path
@@ -32,4 +32,12 @@ def console():
         css=asset("console.css").replace("SCISSOR_DATA",uri("scissors.svg","image/svg+xml")),
         js=asset("console.js"),
     )
-    surface(key="photo_workspace", data={"names": NAMES, "running": st.session_state.running})
+    state = st.session_state
+    result = surface(key="photo_workspace", data={
+        "names": NAMES, "running": state.running, "answer": state.get("photo_answer")
+    }, on_scan_change=lambda: None)
+    request = result.scan
+    if request and request.get("id") != state.get("photo_answer", {}).get("id"):
+        from guard.photo_count import scan
+        state.photo_answer = scan(request)
+        st.rerun()

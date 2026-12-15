@@ -40,7 +40,7 @@ def inspector():
         return
     upload=st.file_uploader("Select an instrument image",type=["jpg","jpeg","png"],key="inspect")
     if upload is None:
-        st.caption("Choose a JPEG or PNG up to 200 MB. Resize larger photos before uploading.")
+        st.caption("Resize photos larger than 200 MB before uploading.")
         return
     import numpy as np
     import cv2
@@ -55,12 +55,25 @@ def inspector():
     protocol=json.loads(cfg.read_text())
     net=load_inspector(protocol['models']['yolo11s'])
     entries=[]
+    labels=[]
+    ink=(16,8,24)
+    scale=max(.64, max(im.shape[:2])/970)
+    stroke=max(2, round(scale*2))
     for i,(box,row) in enumerate(decisions(predict(net,im),protocol),1):
         x,y,u,v=map(round,box)
         color=(161,233,137) if row['Decision']=='Candidate' else (93,174,255)
-        cv2.rectangle(im,(x,y),(u,v),color,2)
-        cv2.putText(im,str(i),(x,max(18,y)),0,.64,color,2,cv2.LINE_AA)
+        # Keep outlines and IDs legible on both bright steel and dark surfaces.
+        cv2.rectangle(im,(x,y),(u,v),ink,stroke+2)
+        cv2.rectangle(im,(x,y),(u,v),color,stroke)
+        labels.append((i,x,y,color))
         entries.append(dict(ID=i,**row))
+    # Draw IDs last so overlapping box edges cannot strike through the text.
+    for i,x,y,color in labels:
+        (tw,th),base=cv2.getTextSize(str(i),0,scale,stroke)
+        tx=max(0,min(x,im.shape[1]-tw-8))
+        ty=max(0,min(y,im.shape[0]-th-base-8))
+        cv2.rectangle(im,(tx,ty),(tx+tw+8,ty+th+base+8),ink,-1)
+        cv2.putText(im,str(i),(tx+4,ty+th+4),0,scale,color,stroke,cv2.LINE_AA)
     left,right=st.columns([1.1,1])
     with left:
         st.image(im,channels="BGR",width="stretch")
@@ -70,5 +83,8 @@ def inspector():
         else:
             st.info("Candidates passed the score threshold. Verify the count manually.")
         if entries:
-            st.dataframe(entries,hide_index=True,width="stretch")
+            # Streamlit dims null placeholders. Keep unsupported scores legible.
+            display = [dict(row, Calibrated="N/A" if row["Calibrated"] is None
+                            else f'{row["Calibrated"]:.4f}') for row in entries]
+            st.dataframe(display,hide_index=True,width="stretch")
         st.caption("Raw proposals below 0.10 are hidden. Candidates require a calibrated score of at least 0.80. This diagnostic does not change the video inventory or manual photo count.")

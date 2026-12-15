@@ -1,5 +1,6 @@
 """Streamlit simulation for stabilized video inventory and manual review."""
 import tempfile
+import logging
 from pathlib import Path
 
 import pandas as pd
@@ -7,7 +8,8 @@ import streamlit as st
 
 from guard.data import NAMES
 from guard.session import Video
-from guard.video_ui import inventory_html, alert_html, recent_html
+from guard.video_ui import inventory_html, alert_html, recent_html, analytics_html
+from guard.recording import Recording, event_text, timestamp
 from guard.frontend import console
 
 st.set_page_config(page_title="Count Guard", page_icon="◫", layout="wide")
@@ -16,6 +18,14 @@ state.setdefault("running", False)
 state.setdefault("ledger", [])
 state.setdefault("index", 0)
 state.setdefault("tracks", [])
+
+
+def export_failed():
+    logging.exception("Annotated export failed")
+    state.export_problem = "Video export failed. Your count and movement reports are still available."
+    recording = state.pop("recording", None)
+    if recording:
+        recording.discard()
 
 
 def stop():
@@ -28,12 +38,20 @@ def stop():
     temp = state.pop("temporary", None)
     if temp:
         Path(temp).unlink(missing_ok=True)
+    if "recording" in state:
+        try:
+            state.recording.finish()
+        except Exception:
+            export_failed()
 
 
 def reset():
     stop()
+    recording = state.pop("recording", None)
+    if recording:
+        recording.discard()
     for key in ("frame", "review", "problem", "ledger", "index", "tracks", "manual",
-                "finished", "incomplete", "frame_count"):
+                "finished", "incomplete", "frame_count", "export_problem", "seek_event", "source_fps"):
         state.pop(key, None)
 
 
@@ -43,7 +61,7 @@ def confirm_clear():
     keep, clear = st.columns(2)
     if keep.button("Keep review", width="stretch"):
         st.rerun()
-    if clear.button("Clear everything", type="primary", width="stretch"):
+    if clear.button("Clear everything", key="confirm_clear_session", type="primary", width="stretch"):
         reset()
         st.rerun()
 
@@ -87,7 +105,8 @@ with st.container(key="video"):
         tabs, picker = st.columns([1.55,1], gap="medium", vertical_alignment="center")
     with tabs.container(key="sources"):
         source = st.segmented_control("Input", ["Upload", "Local webcam", "Confidence check"], on_change=reset,
-                          default="Upload", required=True, disabled=state.running, label_visibility="collapsed")
+                          default="Upload", required=True, disabled=state.running, label_visibility="collapsed",
+                          width="stretch")
     if source != "Upload":
         state.pop("opening", None)
     if source == "Confidence check":
@@ -149,7 +168,33 @@ with st.container(key="video"):
 
     with monitor:
         alert_slot = st.empty()
+        recording = state.get("recording")
+        replay = not state.running and recording is not None and recording.frames > 0
+        if replay:
+            partial = bool(state.get("incomplete"))
+            suffix = "-partial" if partial else ""
+            st.download_button("Download partial MP4" if partial else "Download annotated MP4",
+                               recording.path.read_bytes, f"count-guard{suffix}.mp4", "video/mp4",
+                               on_click="ignore", type="primary", width="stretch")
+            events = state.review.history
+            seek = 0
+            inline = recording.path.stat().st_size < 180*1024**2
+            if events and inline:
+                selection = st.selectbox("Replay from two seconds before a change",
+                                         range(len(events)+1), key="seek_event",
+                                         format_func=lambda i: event_text(events[i-1],recording.fps)
+                                         if i else "Beginning")
+                if selection:
+                    seek = max(0,int((events[selection-1]["frame"]-1)/recording.fps)-2)
+            if inline:
+                st.video(str(recording.path),start_time=seek)
+            else:
+                st.caption("Large replay. Download the MP4 to watch it locally.")
+            st.caption("Silent replay · Use fullscreen for IDs. The side table follows the recording. Dashboard totals reflect the last processed frame.")
+        if state.get("export_problem"):
+            st.warning(state.export_problem)
         frame_slot = st.empty()
+        analytics_slot = st.empty()
         detail = st.empty()
         if "frame" not in state:
             if preview is not None:
@@ -183,6 +228,13 @@ with st.container(key="video"):
                         tmp.write(upload.getbuffer())
                 state.video = Video(path, weights)
                 state.frame_count = 0 if state.video.webcam else state.video.frame_count
+                if upload:
+                    state.source_fps = state.video.fps
+                    if weights:
+                        try:
+                            state.recording = Recording(state.video.fps,state.frame_count)
+                        except OSError:
+                            export_failed()
                 state.running = True
             except Exception as exc:
                 stop()
@@ -200,7 +252,9 @@ with st.container(key="video"):
         if state.get("problem"):
             st.error(state.problem)
         if weights:
-            st.caption("Starting again replaces this review. Save any exports first.")
+            if source == "Upload" and not replay:
+                st.caption("Start creates a silent annotated MP4. Stop saves only the processed portion.")
+            st.caption("Download reports before starting again or changing the source, detector or boundary.")
             st.subheader("Recent movements")
             log_slot = st.empty()
             st.caption("Movements are inferred from class totals. A prolonged obstruction can resemble a removal.")
@@ -223,14 +277,13 @@ with st.container(key="video"):
                                "inventory.csv", "text/csv")
 
     with st.expander("Manual count and observations", expanded=not weights):
-        st.caption("Manual entries are independent of automatic estimates.")
-        st.caption("Enter both counts by hand after inspecting the session. Blank cells are unresolved.")
+        st.caption("Enter your own initial and current counts. Leave a cell blank if unsure. Enter 0 if the instrument is absent.")
         rows = pd.DataFrame({"Instrument": [n.replace("_"," ").title() for n in NAMES],
                              "Initial": pd.array([None]*len(NAMES), dtype="Int64"),
                              "Current": pd.array([None]*len(NAMES), dtype="Int64")})
         options = {k: st.column_config.NumberColumn(k, min_value=0, step=1, format="%d")
                    for k in ["Initial","Current"]}
-        counts = st.data_editor(rows, disabled=["Instrument"], hide_index=True,
+        counts = st.data_editor(rows, disabled=["Instrument"], hide_index=True, placeholder="",
                                 column_config=options, key="manual", width="stretch")
         if st.button("Check manual counts", disabled=state.running, width="stretch"):
             missing = counts.isna().any(axis=1).sum()
@@ -243,17 +296,19 @@ with st.container(key="video"):
             elif differences.empty:
                 st.info("Entered totals agree by class. Independent verification is still required.")
         with st.form("event"):
-            a,b,c,d = st.columns([2,2,1,1])
+            a,b,c,d = st.columns([2,2,1.5,1.2], vertical_alignment="bottom")
             tool = a.selectbox("Instrument", NAMES, format_func=lambda name: name.replace("_", " ").capitalize())
             action = b.selectbox("Manual observation", ["Removed","Returned","Occluded","Unsure"])
             number = c.number_input("Frame", min_value=0, step=1)
-            if d.form_submit_button("Record"):
+            if d.form_submit_button("Record", width="stretch"):
                 state.ledger.append(dict(frame=number, instrument=tool, event=action, quantity=1, source="Manual"))
     events = list(state.ledger) + (review.history if review else [])
     if events and not state.running:
         st.subheader("Movement log")
         log = pd.DataFrame(sorted(events, key=lambda event: event["frame"]))
-        st.dataframe(log, hide_index=True, width="stretch")
+        if state.get("source_fps"):
+            log.insert(1,"time", [timestamp(f,state.source_fps) if f else "–" for f in log.frame])
+        st.dataframe(log.rename(columns=str.capitalize), hide_index=True, width="stretch")
         st.download_button("Save movement log", log.to_csv(index=False), "movements.csv", "text/csv")
 
     @st.fragment(run_every=0.05 if state.running else None)
@@ -273,22 +328,31 @@ with st.container(key="video"):
                     st.rerun()
                 state.frame, state.tracks, state.review = item
                 state.index = state.video.index
+                if "recording" in state:
+                    try:
+                        state.recording.write(*item,state.index)
+                    except Exception:
+                        export_failed()
             except Exception as exc:
                 state.incomplete = True
                 stop()
                 state.problem = str(exc)
                 st.rerun()
-        if "frame" in state:
+        if "frame" in state and not replay:
             frame_slot.image(state.frame, channels="BGR", width="stretch")
             status = "Processing" if state.running else ("Finished" if state.get("finished") else "Stopped")
             total = state.get("frame_count", 0)
             progress = f" of {total}" if total else ""
-            detail.caption(f"{status}  ·  Frame {state.index}{progress}")
+            if not weights:
+                detail.caption(f"{status}  ·  Frame {state.index}{progress}")
         if weights and state.get("review"):
             r = state.review
-            inventory_slot.markdown(inventory_html(r,state.tracks,state.running), unsafe_allow_html=True)
+            inventory_slot.markdown(inventory_html(r,state.tracks,state.running,state.get("source_fps")), unsafe_allow_html=True)
             alert_slot.markdown(alert_html(r,state.running,state.get("incomplete",False)), unsafe_allow_html=True)
-            log_slot.markdown(recent_html(r.history), unsafe_allow_html=True)
+            fps = state.get("source_fps")
+            analytics_slot.markdown(analytics_html(r,state.index,fps,state.frame_count,state.running),
+                                    unsafe_allow_html=True)
+            log_slot.markdown(recent_html(r.history,fps), unsafe_allow_html=True)
 
     advance()
 

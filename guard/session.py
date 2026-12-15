@@ -29,7 +29,10 @@ def draw_tracks(frame, tracks):
     import cv2
     colors = {'seen':(172,240,118),'weak':(112,220,255),'held':(70,157,255)}
     h,w = frame.shape[:2]
-    scale = max(.43,min(.75,w/1900))
+    # The monitor scales high-resolution frames down to the preview width.
+    scale = max(.5,w/1250)
+    stroke = max(1,round(scale*1.6))
+    pad = max(4,round(scale*4))
     taken = []
     for t in tracks:
         x,y,u,v = map(round,t['xyxy'])
@@ -48,14 +51,18 @@ def draw_tracks(frame, tracks):
         else:
             cv2.rectangle(frame,(x,y),(u,v),col,2)
         tag = str(t['track']) + ('?' if t.get('inventory_label')!=t['label'] else '')
-        (tw,th),_ = cv2.getTextSize(tag,0,scale,1)
-        tw,th = tw+8,th+8
+        (tw,th),_ = cv2.getTextSize(tag,0,scale,stroke)
+        tw,th = tw+2*pad,th+2*pad
         positions = [(max(0,min(w-tw,a)), max(0,min(h-th,b)))
                      for b in (y,y-th,v-th,v) for a in (x,u-tw)]
-        a,b = min(positions,key=lambda p:sum(abs(p[0]-q[0])<tw and abs(p[1]-q[1])<th for q in taken))
-        taken.append((a,b))
+        a,b = min(positions,key=lambda p:sum(
+            p[0]<tx+width and tx<p[0]+tw and p[1]<ty+height and ty<p[1]+th
+            for tx,ty,_,width,height,_ in taken))
+        taken.append((a,b,tag,tw,th,col))
+    # Keep later box edges from obscuring earlier IDs.
+    for a,b,tag,tw,th,col in taken:
         cv2.rectangle(frame,(a,b),(a+tw,b+th),col,-1)
-        cv2.putText(frame,tag,(a+4,b+th-4),0,scale,(20,20,20),1,cv2.LINE_AA)
+        cv2.putText(frame,tag,(a+pad,b+th-pad),0,scale,(20,20,20),stroke,cv2.LINE_AA)
 
 
 class Video:
@@ -84,7 +91,7 @@ class Video:
             if 0 < total < 2**31:
                 self.frame_count = int(total)
         fps = self.capture.get(cv2.CAP_PROP_FPS)
-        self.fps = fps if 5<=fps<=120 else 30
+        self.fps = fps if (5 if self.webcam else 0.1)<=fps<=240 else 30
         if self.model is not None:
             self.tracker = TableTracker(self.fps)
             if engine is None:

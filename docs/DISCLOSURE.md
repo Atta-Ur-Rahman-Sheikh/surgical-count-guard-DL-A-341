@@ -1,11 +1,16 @@
 # Assistance and individual contribution log
 
-Draft to verify before submission. Codex read the brief, suggested a plan and data sources, prepared draft bounding boxes and broad class names, generated repository scaffolding, configuration examples, manifest validation and copying tools, library wrappers, Streamlit presentation and manual entry controls, notebook prompts, tests and a report template. No model performance or experimental conclusions were supplied.
+Draft to verify before submission. Codex read the brief, suggested a plan and data sources, prepared draft bounding boxes and broad class names, generated repository scaffolding, configuration examples, manifest validation and copying tools, library wrappers, Streamlit presentation and manual entry controls, notebook prompts, tests and a report template. The later analysis used saved training and evaluation outputs. Codex prepared the comparisons, executed the analysis notebooks and revised the report.
 
 The AI341 brief limits AI coding assistants to disclosed boilerplate. Confirm with the instructor whether each intended use qualifies, especially draft labels, planning, data utilities and interface code. Exclude or independently redo anything outside the permitted scope. Do not present generated work as independently authored.
 
 |Member|Work personally implemented|Evidence or commits|Independently reviewed by|Viva topics rehearsed|
 |---|---|---|---|---|
+|Atta Ur Rahman (2024122)|[Example only — training runs and dashboard integration]|TBD|TBD|TBD|
+|Maimoona Saboor (2024270)|[Example only — label review and data quality checks]|TBD|TBD|TBD|
+|Labiba Ahmed (2024260)|[Example only — robustness analysis and demo testing]|TBD|TBD|TBD|
+
+Replace the examples in this table and the report appendix with verified roles before submission.
 
 For each real failure log the clip or image ID, timestamp, expected state, prediction and score, observed impact, causal hypothesis, supporting intervention, fix and retest. Keep private media out of the public report without permission.
 

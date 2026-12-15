@@ -11,7 +11,7 @@ Use [the V2 notebook](../notebooks/05_kaggle_v2.ipynb) and countguard-v2.zip as 
 |Synthetic|2,000|15,285|
 |Total|5,097|20,587|
 
-The remaining 177 validation, 151 ID proxy and 348 shift proxy images retain V1 assignments. All three sets cover only three families. The minimum cross-partition 64-bit DCT hash distance was 8. Group and hash checks cannot establish independent physical instruments or capture sessions. The number of synthetic boxes is much larger than the real count. Use the notebook's real-only control before drawing conclusions about their value.
+The remaining 177 validation, 151 ID proxy and 348 shift proxy images retain V1 assignments. All three sets cover only three families. The minimum cross-partition 64-bit DCT hash distance was 8. Group and hash checks cannot establish independent physical instruments or capture sessions. The number of synthetic boxes is much larger than the real count. The [real-only control](../artifacts/study/kaggle-validation.csv) beat mixed nano on peak validation mAP50–95 in all three seeds. Equal epochs imply fewer updates for real-only. An equal-update study on broader classes would help isolate the effect of compositing.
 
 ## Rebuild
 

@@ -2,7 +2,7 @@
 
 An overhead instrument counting and tracking prototype for AI341 classroom simulations. Human verification is required. No clinical use.
 
-[IEEE report](docs/report-v2.pdf) | [Model card](docs/MODEL_CARD.md) | [Demo and viva](docs/VIVA.md) | [V2 data](docs/RELEASE-V2.md) | [Contribution log](docs/DISCLOSURE.md)
+[IEEE report](docs/Count-Guard-AI341.pdf) | [Model card](docs/MODEL_CARD.md) | [Demo and viva](docs/VIVA.md) | [V2 data](docs/RELEASE-V2.md) | [Contribution log](docs/DISCLOSURE.md)
 
 ## Workspace map
 
@@ -20,7 +20,7 @@ An overhead instrument counting and tracking prototype for AI341 classroom simul
 
 ## Start here
 
-From a package, extract the evidence and model ZIPs into the same directory, keeping their folder layout. The existing workspace already has the models. Use Python 3.11 or newer with a matched torch and torchvision build.
+Extract Count-Guard-AI341.zip into one folder. If using the separate evidence and model archives, extract both into the same directory. Keep these packages private. Bring your own simulated table photos or video for the demo. The existing workspace already has the models. Use Python 3.11 or newer with a matched torch and torchvision build.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -32,9 +32,13 @@ On Windows with the project environment installed, run `.\preview.ps1` from Powe
 
 ## Dashboard
 
-**Photo count** compares manual entries for before and after photographs. Add photos with the file picker, drop zone or mobile camera. Replacing a photo clears its column. Click the progress steps to navigate. Use plus and minus or type a count. Minus on an empty count sets zero. Review every row before filling blanks with zero. The change column shows after minus before. Missing and extra items appear separately even when the total stays the same. Export the CSV when all rows are complete. Matching totals never establish clinical clearance. Photos remain in the browser and are lost on refresh.
+**Photo count** sends a resized preview of each selected photo to the Streamlit host. YOLO11s V2 estimates quantities across the whole image using the frozen FP32 model or the V2 checkpoint. It uses raw detections at 0.25 confidence, independent of the single-image calibration experiment. Enlarge the image and toggle boxes to check the original. Inspect every class including zeros. Type corrected counts or use plus and minus. Edited cells are highlighted. On inference failure the affected column stays blank for manual entry. Replacing a photo resets just that column.
 
-**Video monitor** accepts uploaded MP4, MOV or AVI files and camera 0 on the Streamlit host. Select a detector, adjust the green table boundary and press Start. YOLO11s V2 is preferred when installed. Keep the view still until the initial inventory locks. Stop to export inventory and movement CSVs. Changing source, weights or settings, clearing the session or restarting clears the video review. Manual entries are independent.
+Choose **Verify counts** and check the summary before confirming. The CSV preserves both model estimates and reviewed counts. Any later edit requires a fresh review. Differences are after minus before, and a shortage in one class never cancels an extra in another. Refresh clears this review.
+
+**Video monitor** accepts uploaded MP4, MOV or AVI files and camera 0 on the Streamlit host. Select a detector, adjust the green table boundary and press Start. YOLO11s V2 is preferred when installed. Keep the view still until the initial inventory locks. Removed and returned are cumulative quantities. Missing and extra compare the current counts to the initial counts. A shortage timestamp marks confirmation of the current continuous class deficit, not the precise instant an item physically moved.
+
+**Replay and export** runs with a detector on uploaded files only. Let the file finish for a complete silent H.264 MP4. Stop saves a partial recording. Timeline marks show changes, and the event selector opens the replay about two seconds before confirmation. The video side panel follows playback while dashboard totals remain at the last processed frame. Files of 180 MiB or more are download-only. Timing uses the reported frame rate, so variable-rate footage may drift. Webcam sessions are live-only. Download the MP4 and any available inventory and movement CSVs before changing sources, weights or settings, clearing or restarting. Manual observations stay separate from automatic estimates.
 
 **Confidence check** is under Video monitor. Upload a still to the Streamlit host to inspect FP32 ONNX predictions and abstentions. Only three families have calibration support. This check stays separate from manual entries and video state.
 
@@ -49,22 +53,32 @@ The optional photo tally test runs outside Streamlit with simulated image decodi
 Open these notebooks from the root or notebooks folder using Jupyter with the project environment. They read saved results without running inference on the holdout.
 
 - [07 Data and evaluation](notebooks/07_data_and_evaluation.ipynb) covers split audit, frozen metrics and scripted tracking.
-- [08 Training and efficiency](notebooks/08_ablation_efficiency.ipynb) separates the 18 two-epoch head-adaptation jobs from the two full 30-epoch Kaggle runs.
+- [08 Training and efficiency](notebooks/08_ablation_efficiency.ipynb) separates the 18 two-epoch head-adaptation jobs from the 21 full 30-epoch Kaggle runs.
 - [09 Trust and failures](notebooks/09_trust_and_failures.ipynb) includes validation stress tests, rejection, Grad-CAM and five examples.
 
-## Collect overnight training results
+## Completed Kaggle experiments
 
-Two saved private Kaggle runs cover the 19 additional jobs. Check the latest version logs before rerunning anything. A running notebook alone does not establish any completed experiments.
+All seven configurations completed seeds 17, 42 and 73. The two private notebooks below added 19 runs to the two original seed-17 runs. See the [paired summary](artifacts/study/kaggle-validation.csv), [run manifest](artifacts/study/training-manifest.csv) and [epoch records](artifacts/study/training-epochs.csv).
+
+YOLO11s averaged 85.99% peak validation mAP50–95 against 83.56% for nano. It improved on nano in every seed. Real-only nano reached 85.96% with fewer training images. The 0.03 point gap between those two averages is too small to justify ranking them confidently. Validation covers three of eleven families. The locked seed-17 evaluation remains separate.
+
+To reproduce the analysis from the extracted package, install the extra notebook dependencies and run the following from the root.
+
+```sh
+python -m pip install -r requirements-analysis.txt
+python tools/run_notebooks.py
+```
+
+The runner executes 07 through 09 only. The original Kaggle notebooks remain training launchers.
 
 | Run | Contents | Local source |
 |---|---|---|
 | [A](https://www.kaggle.com/code/attaurrahmansheikh/notebook07d78d7503) | Baseline and architecture for seeds 42 and 73, plus mosaic-off and class gain for all three seeds | [Ten jobs](notebooks/CountGuard-Overnight-A.ipynb) |
 | [B](https://www.kaggle.com/code/attaurrahmansheikh/notebookdc76767428) | 640 px, focal classification and real-only for all three seeds | [Nine jobs](notebooks/CountGuard-Overnight-B.ipynb) |
 
-1. Download the individual v2-*.zip outputs into `artifacts/kaggle/v2/`. If Kaggle supplies a single combined download, unpack only its outer layer. Keep the individual ZIPs intact. Keep the seed-17 archives and the held-out data offline.
-2. Run `python -m guard.collect_runs` in the full workspace. The collector also reads the old root location and rejects conflicting copies. Check `artifacts/study/ablations.json` for missing jobs. Statistics require all three paired seeds.
-3. Refresh notebook 08, update the report with verified full runs separately from the short pilot, and rebuild with `tectonic --outdir docs docs/report-v2.tex`. Run `python tools/package_study.py` to update both private deliverables. Preserve the frozen test.
-4. Only for missing jobs use [06](notebooks/06_kaggle_remaining_v2.ipynb) with the matching BATCH and ONLY_SEED and the original private countguard-v2.zip. [05](notebooks/05_kaggle_v2.ipynb) reproduces the two original V2 runs.
+To rebuild from raw archives in the private workspace, keep individual run ZIPs in `artifacts/kaggle/v2/` and the held-out data offline. Run `python -m guard.collect_runs` then `python -m guard.full_study` and `python tools/run_notebooks.py`. Rebuild the report with `tectonic --outdir docs docs/report-v2.tex` and copy the resulting PDF to `docs/Count-Guard-AI341.pdf` before running `python tools/package_study.py`.
+
+To retrain individual jobs use [06](notebooks/06_kaggle_remaining_v2.ipynb) with the matching BATCH and ONLY_SEED and the original private countguard-v2.zip. [05](notebooks/05_kaggle_v2.ipynb) reproduces the two original V2 runs.
 
 ## Reproduce development analyses
 

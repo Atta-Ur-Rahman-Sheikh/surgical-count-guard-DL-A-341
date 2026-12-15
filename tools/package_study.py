@@ -29,19 +29,23 @@ def package(name, patterns):
     print(path, len(files), path.stat().st_size)
 
 
-package("countguard-evidence", [
+evidence = [
     "README.md", "app.py", "requirements.txt", ".streamlit/config.toml",
     "guard/*.py", "tools/*.py", "tests/*.py", "tests/*.mjs", "frontend/*", "configs/*.json",
     "configs/ur5e.sha256", "preview.ps1", "notebooks/legacy/*.ipynb", "docs/legacy/*.tex",
     "annotations/classes.json", "annotations/*.txt", "docs/*.md", "docs/*-v2.tex",
-    "docs/pilot-*.tex", "docs/report-v2.pdf", "notebooks/*.ipynb",
+    "docs/pilot-*.tex", "docs/Count-Guard-AI341.pdf", "requirements-analysis.txt",
+    "artifacts/study/training-*.csv", "artifacts/study/kaggle-validation.csv", "artifacts/study/training-rows.tex", "notebooks/*.ipynb",
     "data/audit.json", "data/v2/audit.json", "artifacts/v2-check/validation.csv",
     "artifacts/video-v2-stable/comparison.csv", "artifacts/study/*.json",
     "artifacts/study/environment.txt", "artifacts/study/*.png", "artifacts/study/gradcam.jpg",
     "artifacts/study/frozen/*.json", "artifacts/study/pilot/*.json",
     "artifacts/study/pilot/*/results.csv", "artifacts/study/pilot/*/args.yaml"
-])
-package("countguard-models-v2", [
+]
+models = [
     "artifacts/models/*-v2-seed17-mixed-best.pt", "artifacts/study/*.onnx",
     "artifacts/study/frozen/protocol.json", "docs/SOURCES*.md", "docs/MODEL_CARD.md"
-])
+]
+package("countguard-evidence", evidence)
+package("countguard-models-v2", models)
+package("Count-Guard-AI341", evidence + models)

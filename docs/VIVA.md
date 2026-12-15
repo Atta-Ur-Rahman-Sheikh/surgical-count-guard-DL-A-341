@@ -4,7 +4,7 @@
 
 1. Run the dashboard locally from the repository root. In Video monitor select Confidence check and choose a validation photograph such as `data/public/bisturi-tela-azul_18_jpg.jpg`. Explain raw versus calibrated scores, supported classes and the 0.80 decision threshold. Use the failure figure in the report to show how a confident error can survive rejection.
 2. Select Upload with YOLO11s V2 and the first original clip in filename order. Keep the original table region. Start and wait for baseline lock. Inspect the class history and ending deficits. In the recorded replay the baseline locked at frame 115, two estimated ring-clamp decreases occurred at frames 270 and 449, and a thumb-forceps change reversed at frame 329. These are predictions. Compare to the original view manually.
-3. Stop and export both CSVs. Show the independent manual photo comparison. Explain why matching totals can conceal a substitution. Show the latency plot and distinguish dashboard speed from ONNX timing.
+3. Let the recording finish, replay a change and export the annotated MP4 and both CSVs. In Photo count, check the proposed counts, correct a row and verify the result. Explain why matching totals can conceal a substitution. Show the latency plot and distinguish dashboard speed from ONNX timing.
 
 ## Questions to rehearse
 
@@ -14,6 +14,12 @@
 - How can INT8 dominate on size, tail latency and recall but lose on AP? Discuss threshold dependence and quantization error.
 - Why can ECE improve while an inventory becomes less complete? Describe missing detections and rejected true positives.
 - What is the trade-off in holding a track? Show the difference between short gaps and true departures. Explain why lower ID churn cannot establish correct identity.
+
+## Explaining the completed runs
+
+Open [08](../notebooks/08_ablation_efficiency.ipynb) and show the seed pairs. At 640 px the best individual run reached 88.11%, yet seed 42 fell 2.85 points below its own baseline. Small improved in all three pairs. Explain why three runs provide limited evidence about generalization and why choosing the best epoch favors noisy curves.
+
+Show the real-only control alongside mixed nano. Distinguish the number of distinct source objects from the number of synthetic boxes. Then compare the 90% macro recall and 100 ms p95 targets with small FP32 on the tray split and the CPU benchmark. Explain why the demo still requires a manual count.
 
 ## Remaining evidence
 
