@@ -191,5 +191,3 @@ The training set combines 3,097 real images and 2,000 composite scenes. Only tra
   <td align="center" width="210"><a href="https://github.com/Bibz-a"><img src="https://github.com/Bibz-a.png" width="68" alt="Labiba Ahmed" /><br/><strong>Labiba Ahmed</strong></a><br/><sub>2024260</sub></td>
 </tr>
 </table>
-
-<p align="center"><sub>GIKI · AI341 Deep Neural Networks · Fall 2026</sub></p>
