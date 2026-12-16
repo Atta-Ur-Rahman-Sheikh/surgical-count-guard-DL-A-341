@@ -1,8 +1,8 @@
 <img align="right" src="frontend/scissors.svg" width="29%" alt="Count Guard surgical scissors" />
 
-# Count Guard
+# Surgical Count Guard
 
-**Uncertainty-aware surgical instrument detection, tracking and inventory review**
+**_Uncertainty-aware surgical instrument detection, tracking and inventory review_**
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-923F20?style=for-the-badge&labelColor=29130F&logo=python&logoColor=white)](requirements.txt)
 [![PyTorch · YOLO11](https://img.shields.io/badge/PyTorch-YOLO11-B65128?style=for-the-badge&labelColor=29130F&logo=pytorch&logoColor=white)](notebooks/05_kaggle_v2.ipynb)
@@ -14,8 +14,6 @@ A hand covers a clamp for half a second. Has the clamp left the table? Count Gua
 **[Try the live demo ↗](https://surgical-count-guard.streamlit.app/)** · [IEEE report](docs/report-v2.pdf) · [Model card](docs/MODEL_CARD.md) · [Video audit](docs/VIDEO.md) · [Run locally](#run-locally)
 
 <br clear="right" />
-
-> **AI341 classroom prototype.** A person must verify the opening count and every discrepancy. The system has no clinical validation. Use only authorized, non-identifying media.
 
 ## ✂ Explore the dashboard
 
